@@ -262,6 +262,7 @@ sealed class ProfileOverlay : Control
     public double[] SelectedLines = new double[0];
     public string DatabaseName;
     public string ReferenceElement;
+    public bool ReferenceMatchesOnly;
     public ProfileOverlay() { DoubleBuffered=true; ResizeRedraw=true; BackColor=Color.White; }
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -269,29 +270,39 @@ sealed class ProfileOverlay : Control
         if(Measured==null) return;
         var s=Measured;
         var r=Candidate==null ? null : ReferenceSpectra.Interpolate(Candidate.Axis,Candidate.Values,s.Axis);
-        var rect=new Rectangle(50,48,Width-80,Height-80);
+        bool nist = r == null && !string.IsNullOrEmpty(ReferenceElement);
+        var rect=new Rectangle(50,48,Width-80,Height-(nist ? 108 : 80));
         if(rect.Width<5 || rect.Height<5) return;
         e.Graphics.DrawRectangle(Pens.Gray,rect);
-        e.Graphics.DrawString(Pixel == null ? "Moyenne de la zone (bleu)" : "Moyenne de la zone (bleu) · Pixel sélectionné (vert)",
+        e.Graphics.DrawString((Pixel == null ? "Moyenne de la zone (bleu)" : "Moyenne de la zone (bleu) · Pixel sélectionné (vert)") +
+            " · Signaux normalisés séparément",
             Font, Brushes.Black, 7, 5);
         string reference = r != null ? DatabaseName + " · " + Candidate.Name + " (orange)" :
-            ReferenceLines.Length > 0 ? DatabaseName + " · raies de " + ReferenceElement + " (orange)" : "Aucun profil de référence affiché";
+            nist ? DatabaseName + " · positions de " + ReferenceElement + " (orange) · " + ReferenceLines.Length +
+                (ReferenceMatchesOnly ? " raie(s) concordante(s)" : " raie(s), toutes") : "Aucun profil de référence affiché";
         if (SelectedLines.Length > 0) reference += " · Raies NIST sélectionnées (violet)";
-        e.Graphics.DrawString(reference + " · Échelles normalisées séparément", Font, Brushes.Black, 7, 23);
+        e.Graphics.DrawString(reference + (nist ? " · Positions seules, sans échelle d’intensité" : " · Échelles normalisées séparément"),
+            Font, Brushes.Black, 7, 23);
         double span = s.Axis.Last() - s.Axis[0];
         if (span <= 0) return;
         foreach(var label in new[]{0,1,2,3,4}) {
             double fraction=label/4.0;
             e.Graphics.DrawString((s.Axis[0]+fraction*span).ToString("F1")+" nm",Font,Brushes.Black,
-                rect.Left+(float)fraction*rect.Width-22,rect.Bottom+4);
+                rect.Left+(float)fraction*rect.Width-22,rect.Bottom+(nist ? 32 : 4));
         }
-        double maxReference = ReferenceLines.Where(line => IsFinite(line.Intensity))
-            .Select(line => line.Intensity).DefaultIfEmpty(1).Max();
-        foreach (var line in ReferenceLines)
+        if (nist)
         {
-            double height = IsFinite(line.Intensity) ? Math.Max(0.04, line.Intensity / maxReference) : 0.04;
-            float x = rect.Left + (float)((line.Nm - s.Axis[0]) / span) * rect.Width;
-            e.Graphics.DrawLine(Pens.DarkOrange, x, rect.Bottom, x, rect.Bottom - (float)height * rect.Height);
+            // ASD relative intensities come from different sources and are not a predicted LIBS spectrum.
+            // Keep wavelength markers in their own lane, without inventing intensities for missing values.
+            int bottom = rect.Bottom + 26;
+            e.Graphics.DrawString("NIST", Font, Brushes.DarkOrange, 7, bottom-14);
+            e.Graphics.DrawLine(Pens.Gainsboro, rect.Left, bottom, rect.Right, bottom);
+            foreach (var line in ReferenceLines)
+            {
+                if (!IsFinite(line.Nm) || line.Nm < s.Axis[0] || line.Nm > s.Axis.Last()) continue;
+                float x = rect.Left + (float)((line.Nm - s.Axis[0]) / span) * rect.Width;
+                e.Graphics.DrawLine(Pens.DarkOrange, x, bottom, x, bottom-14);
+            }
         }
         DrawTrace(e.Graphics, rect, span, r, Pens.DarkOrange);
         DrawTrace(e.Graphics, rect, span, s.Values, Pens.RoyalBlue);
@@ -300,7 +311,7 @@ sealed class ProfileOverlay : Control
             foreach (double nm in SelectedLines)
             {
                 float x = rect.Left + (float)((nm - s.Axis[0]) / span) * rect.Width;
-                e.Graphics.DrawLine(marker, x, rect.Top, x, rect.Bottom);
+                e.Graphics.DrawLine(marker, x, rect.Top, x, rect.Bottom+(nist ? 26 : 0));
             }
     }
 
@@ -476,6 +487,7 @@ sealed class MaterialInspector : Form
         if (!zone.UsesNist || zone.Evidence == null) return;
         overlay.ReferenceLines = zone.Evidence.ReferenceLines(zone.Spectrum, element);
         overlay.ReferenceElement = element;
+        overlay.ReferenceMatchesOnly = false;
         overlay.Invalidate();
     }
 
@@ -488,6 +500,12 @@ sealed class MaterialInspector : Form
 
     void UpdateLineList()
     {
+        ShowNistReference(elements.Text.Trim());
+        if (zone.UsesNist && verificationSummary != null && detectedOnly.Checked)
+        {
+            overlay.ReferenceMatchesOnly = true;
+            overlay.ReferenceLines = verified.Where(item => item.Detected).Select(item => item.Line).ToArray();
+        }
         lines.BeginUpdate();
         try
         {

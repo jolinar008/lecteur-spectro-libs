@@ -1,0 +1,84 @@
+LECTEUR SPECTRO LIBS · iLM — v1.0.0 — 10 décembre 2026
+
+DÉMARRAGE DE LA VERSION PRÊTE À L'EMPLOI
+
+1. Extraire entièrement LecteurSpectro-ILM-Windows-v1.0.0.zip dans un
+   dossier accessible en écriture. Ne pas lancer l'EXE depuis l'archive.
+2. Ouvrir LecteurSpectro-Identification-ILM-Materiaux.exe.
+   Le logo iLM est intégré. Windows avec .NET Framework 4.8 est nécessaire.
+3. Les bases NIST-ASD-5.12 et Aalto-LASOLIBS sont déjà installées.
+   Garder ces dossiers à côté de l'exécutable.
+
+OUVRIR ET AFFICHER UNE CARTOGRAPHIE
+
+- Cliquer sur Ouvrir pour un fichier de mesures, ou Ouvrir les voies
+  pour une acquisition à plusieurs spectromètres.
+- Garder longueurs-onde-nm.json à côté du spectro.dat correspondant.
+  Ce fichier contient la calibration propre à vos mesures ; il n'est pas
+  fourni avec le logiciel.
+- Vérifier le format : U16 + horodatage pour un export U16 ; Double
+  Sylvain ou Andor SIF selon l'acquisition.
+- Vérifier X (points par ligne), Y et les voies actives. Les dimensions
+  doivent correspondre à l'acquisition.
+- Cocher Zigzag uniquement si le balayage change de sens une ligne sur
+  deux. L'ancienne option Miroir X a été retirée.
+- Choisir Zones spectrales et le nombre de zones, puis Afficher la carte.
+  Le calcul est terminé quand la progression atteint 100 %.
+- La teinte dépend du matériau proposé ; le fer est en gris clair.
+  La luminosité varie avec le signal mesuré. La légende précise les
+  propositions et les ambiguïtés éventuelles.
+
+IDENTIFIER ET VÉRIFIER LES RAIES
+
+- Choisir la base : Aalto LASOLIBS (références expérimentales) ou NIST ASD
+  (raies atomiques). Cliquer sur Identifier les matériaux.
+- Ouvrir Candidats et cartes de raies, puis choisir un candidat/élément.
+- Le bleu est la moyenne de la zone. Le vert, lorsqu'il est affiché,
+  est le pixel sélectionné. Les signaux sont normalisés séparément.
+- En mode NIST, les traits orange dans la bande inférieure indiquent
+  uniquement les positions des raies de l'élément. Leurs hauteurs ne
+  représentent pas l'intensité attendue dans votre plasma LIBS.
+- Cliquer sur Vérifier avec NIST. Ensuite, Pics concordants uniquement
+  filtre à la fois la liste et les repères orange. Avant vérification,
+  toutes les positions de l'élément sont affichées et indiquées comme
+  telles dans la légende. Décocher la case pour revoir toutes les raies.
+- Les traits violets indiquent les raies sélectionnées dans la liste.
+  Ctrl + clic permet d'en choisir jusqu'à six pour Cartographier la
+  sélection. Une coïncidence en longueur d'onde n'identifie pas à elle
+  seule un élément : examiner les autres raies et les interférences.
+
+EXPORTER ET CRÉER DES ÉTALONS
+
+- Exporter la carte enregistre la carte calculée avec sa légende.
+- Enregistrer la zone comme étalon conserve sa moyenne dans Mes-etalons.
+  Utiliser un nom de matériau connu et un identifiant d'échantillon.
+- Les couleurs et candidats sont des propositions à vérifier ; le
+  programme ne fournit pas une concentration chimique certifiée.
+
+BASES INCLUSES ET BASE FACULTATIVE
+
+NIST ASD 5.12 : export de 296 998 raies couvrant 110 éléments, accompagné
+de ses métadonnées et de son inventaire de couverture.
+https://physics.nist.gov/PhysRefData/ASD/lines_form.html
+https://doi.org/10.18434/T4W30F
+
+Aalto LASOLIBS : 37 références d'éléments et 243 références de minéraux.
+Les URL des fichiers originaux sont dans Aalto-LASOLIBS/aalto-manifest.json.
+https://users.aalto.fi/~lainei1/pages/elements/
+https://users.aalto.fi/~lainei1/pages/LIBS_minerals/
+
+ChemiCam Tokyo est facultative et n'est pas incluse dans ce ZIP (plus de
+5 Go). Télécharger le dépôt officiel, puis placer calibrationDB, sampleDB
+et spectraDB dans ChemiCam-Tokyo à côté de l'EXE :
+https://github.com/ocean-perception/chemicam_open_database
+Les instructions Git et la citation de cette base sont dans README.md.
+
+SOURCES ET RECOMPILATION
+
+Les sources LecteurSpectro.cs, Identification.cs, le logo dans Assets et
+Compiler-LecteurSpectro.ps1 sont fournis. Le script compile le lecteur
+avec le compilateur C# du .NET Framework installé sous Windows.
+Le fichier SHA256SUMS.txt contient les empreintes des fichiers du paquet.
+
+Dépôt et mises à jour : https://github.com/jolinar008/lecteur-spectro-libs
+Releases : https://github.com/jolinar008/lecteur-spectro-libs/releases

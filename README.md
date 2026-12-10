@@ -4,6 +4,8 @@ Lecteur Windows de spectres et de cartographies, avec identification assistée d
 
 ## Télécharger
 
+**Version prête à l'emploi : [release v1.0.0](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.0.0)** — [ZIP Windows avec NIST et Aalto déjà installées](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.0.0/LecteurSpectro-ILM-Windows-v1.0.0.zip). Extraire le ZIP entièrement, puis lancer l'EXE. Le fichier `MODE-EMPLOI.txt` accompagne le programme.
+
 | Contenu | Téléchargement |
 | --- | --- |
 | Programme Windows | [LecteurSpectro-Identification-ILM-Materiaux.exe](https://github.com/jolinar008/lecteur-spectro-libs/raw/refs/heads/main/LecteurSpectro-Identification-ILM-Materiaux.exe) |
@@ -70,5 +72,6 @@ Le script utilise le compilateur C# du .NET Framework installé sous Windows, sa
 - Calcul des cartes de raies et du contraste sans tri intégral des pixels.
 - Mise en cache des références et des index de raies, avec invalidation quand les fichiers ou la calibration changent.
 - Couleurs stables par matériau, fer `#C8CDD2`, et légende dans les exports.
+- Repères de positions NIST dans une bande orange séparée du signal ; le filtre « Pics concordants uniquement » agit sur la liste et le graphique après vérification. Les repères ne représentent pas des intensités LIBS prédites. Les intensités relatives NIST dépendent des sources : [documentation NIST](https://physics.nist.gov/PhysRefData/ASD/Html/lineshelp.html).
 
 Les résultats de durée dépendent du disque, du processeur, du cache et des dimensions des mesures. Les fichiers `SHA256SUMS.txt` permettent de contrôler le programme, les sources et les archives fournis.
