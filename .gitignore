@@ -1,0 +1,17 @@
+# Mesures, calibrations et étalons personnels
+*.dat
+*.sif
+*.SIF
+*.std
+longueurs-onde-nm.json
+Mes-etalons/
+
+# Bases extraites (les archives sont conservées dans Bases/)
+Aalto-LASOLIBS/
+NIST-ASD-5.12/
+ChemiCam-Tokyo/
+
+# Fichiers temporaires de compilation
+*.pdb
+*.obj
+.vs/

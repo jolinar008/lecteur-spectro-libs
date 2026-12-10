@@ -1,0 +1,74 @@
+# Lecteur Spectro LIBS · iLM
+
+Lecteur Windows de spectres et de cartographies, avec identification assistée des matériaux et recherche de raies NIST. Version du 10 décembre 2026 : lecture et calcul des zones optimisés, couleurs fixes par matériau (fer en gris clair), légende affichée et exportée, logo iLM intégré. L'option Miroir X a été retirée ; le réglage Zigzag reste disponible.
+
+## Télécharger
+
+| Contenu | Téléchargement |
+| --- | --- |
+| Programme Windows | [LecteurSpectro-Identification-ILM-Materiaux.exe](https://github.com/jolinar008/lecteur-spectro-libs/raw/refs/heads/main/LecteurSpectro-Identification-ILM-Materiaux.exe) |
+| Sources, programme et archives des bases | [Dépôt complet en ZIP](https://github.com/jolinar008/lecteur-spectro-libs/archive/refs/heads/main.zip) |
+| Base NIST ASD 5.12 utilisée par cette version · environ 7,9 Mo | [NIST-ASD-5.12.zip](https://github.com/jolinar008/lecteur-spectro-libs/raw/refs/heads/main/Bases/NIST-ASD-5.12.zip) |
+| Références expérimentales Aalto · environ 15,1 Mo | [Aalto-LASOLIBS.zip](https://github.com/jolinar008/lecteur-spectro-libs/raw/refs/heads/main/Bases/Aalto-LASOLIBS.zip) |
+| Base ChemiCam · facultative, plus de 5 Go | [Dépôt officiel et téléchargement](https://github.com/ocean-perception/chemicam_open_database) |
+
+## Démarrer
+
+1. Télécharger le dépôt complet en ZIP et extraire son contenu dans un dossier accessible en écriture.
+2. Dans ce dossier, exécuter `Installer-Bases.ps1` avec PowerShell. Le script extrait les deux archives locales, après contrôle de leurs empreintes SHA-256. Il ne télécharge rien.
+3. Lancer `LecteurSpectro-Identification-ILM-Materiaux.exe` sous Windows avec .NET Framework 4.8.
+4. Ouvrir les données et leur calibration. Sélectionner la base souhaitée dans le lecteur ; Aalto est proposée par défaut.
+
+Si seul le programme a été téléchargé, extraire séparément les ZIP des bases **à côté de l'exécutable**, en conservant leurs dossiers internes :
+
+```text
+LecteurSpectro-Identification-ILM-Materiaux.exe
+Aalto-LASOLIBS/
+  elements/*_spectrum.csv
+  mineraux/*_spectrum.csv
+NIST-ASD-5.12/
+  raies.txt
+ChemiCam-Tokyo/                 (facultatif)
+  calibrationDB/
+  sampleDB/
+  spectraDB/
+Mes-etalons/                   (créé pour vos étalons)
+```
+
+Le logo est intégré au programme. Les mesures personnelles, calibrations de l'utilisateur et étalons ne sont pas inclus dans le dépôt. Les formats pris en charge comprennent U16 avec horodatage, Double Sylvain et Andor SIF. Le fichier `longueurs-onde-nm.json`, lorsqu'il existe, doit rester à côté du fichier de mesures concerné.
+
+## Bases et provenance
+
+**NIST ASD 5.12.** L'archive reprend le fichier tabulé `raies.txt` utilisé par cette version, son fichier de provenance et son inventaire de couverture. Récupération indiquée dans les métadonnées : 2 décembre 2026 ; 296 998 raies, 110 éléments. Il s'agit d'un export local, pas d'une copie exhaustive de tous les services NIST. Source et citation : [NIST Atomic Spectra Database](https://physics.nist.gov/PhysRefData/ASD/lines_form.html), [DOI 10.18434/T4W30F](https://doi.org/10.18434/T4W30F). Pour renouveler la base, conserver le format tabulé et les colonnes attendues par `Identification.cs` ; les conventions air/vide doivent rester compatibles avec le lecteur.
+
+**Aalto LASOLIBS.** L'archive contient les 37 références d'éléments et 243 références de minéraux présentes dans l'installation de cette version. Les références théoriques sont exclues de cette archive. Les URL individuelles des CSV figurent dans [Bases/aalto-manifest.json](Bases/aalto-manifest.json). Sources : pages d'Ilkka Laine, Aalto University, [spectres des éléments](https://users.aalto.fi/~lainei1/pages/elements/), [spectres des minéraux](https://users.aalto.fi/~lainei1/pages/LIBS_minerals/) et [jeux de données](https://users.aalto.fi/~lainei1/pages/datasets/). Les références sont des spectres traités ; leurs conditions de mesure peuvent différer de celles de votre appareil.
+
+**ChemiCam Tokyo.** Cette base de spectres sous-marins est facultative. Avec Git installé, ouvrir PowerShell dans le dossier du programme et exécuter :
+
+```powershell
+git clone --depth 1 https://github.com/ocean-perception/chemicam_open_database.git ChemiCam-Tokyo
+```
+
+Conserver notamment les deux calibrations `ChemiCamF_wavelength_new.txt` et `ChemiCamF_wavelength_20151212.txt`. Source : [ocean-perception/chemicam_open_database](https://github.com/ocean-perception/chemicam_open_database). Publication associée : Takahashi et al., *Quantitative in situ mapping of elements in deep-sea hydrothermal vents using laser-induced breakdown spectroscopy and multivariate analysis*, [DOI 10.1016/j.dsr.2020.103232](https://doi.org/10.1016/j.dsr.2020.103232).
+
+Les bases proviennent de leurs auteurs respectifs. Conserver leurs attributions lors de leur utilisation. Les noms et couleurs de matériaux représentent des **propositions à vérifier**, pas une composition chimique quantitative certifiée.
+
+## Compiler
+
+Les deux fichiers C# et `Assets/logo-ilm.png` doivent être présents. Depuis le dossier des sources :
+
+```powershell
+powershell -NoProfile -File .\Compiler-LecteurSpectro.ps1
+```
+
+Le script utilise le compilateur C# du .NET Framework installé sous Windows, sans dépendance NuGet. Il produit l'exécutable à la racine du dossier et y incorpore le logo iLM.
+
+## Optimisations incluses
+
+- Lecture des cartographies par blocs, prélecture et traitement parallèle des spectres U16.
+- Calcul des zones avec décodage unique et accumulation groupée.
+- Calcul des cartes de raies et du contraste sans tri intégral des pixels.
+- Mise en cache des références et des index de raies, avec invalidation quand les fichiers ou la calibration changent.
+- Couleurs stables par matériau, fer `#C8CDD2`, et légende dans les exports.
+
+Les résultats de durée dépendent du disque, du processeur, du cache et des dimensions des mesures. Les fichiers `SHA256SUMS.txt` permettent de contrôler le programme, les sources et les archives fournis.
