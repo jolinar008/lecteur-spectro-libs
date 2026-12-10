@@ -1,0 +1,1682 @@
+[
+  {
+    "collection": "elements",
+    "fichier": "Ag_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Ag_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Al_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Al_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Al2_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Al2_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "As_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/As_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Au_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Au_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "B_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/B_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "C_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/C_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Cd_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Cd_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Ce_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Ce_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Co_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Co_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Cr_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Cr_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Cu_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Cu_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Fe_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Fe_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Ga_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Ga_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Ge_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Ge_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Hf_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Hf_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "In_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/In_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Mg_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Mg_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Mn_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Mn_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Mo_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Mo_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Nb_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Nb_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Ni_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Ni_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Pb_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Pb_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Pd_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Pd_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Pt_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Pt_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Sb_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Sb_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Sc_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Sc_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Se_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Se_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Sn_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Sn_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Ta_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Ta_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Te_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Te_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Th_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Th_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Ti_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Ti_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "U_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/U_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "V_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/V_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Y_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Y_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "elements",
+    "fichier": "Zn_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/elements/plotly/Zn_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "adularia_92_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/adularia_92_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "albite_140_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/albite_140_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "albite_16_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/albite_16_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "albite_85_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/albite_85_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "almandine_195_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/almandine_195_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "almandine_25_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/almandine_25_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "amphibole_82_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/amphibole_82_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "andalusite_142_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/andalusite_142_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "andalusite_71_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/andalusite_71_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "andradite_185_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/andradite_185_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "andradite_187_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/andradite_187_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "andradite_198_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/andradite_198_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "anorthite_62_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/anorthite_62_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "apatite_164_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/apatite_164_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "apatite_24_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/apatite_24_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "apatite_254_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/apatite_254_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "aragonite_83_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/aragonite_83_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "arsenolite_49_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/arsenolite_49_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "arsenopyrite_116_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/arsenopyrite_116_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "arsenopyrite_234_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/arsenopyrite_234_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "arsenopyrite_48_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/arsenopyrite_48_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "asphalt_217_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/asphalt_217_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "augite_135_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/augite_135_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "augite_161_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/augite_161_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "augite_21_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/augite_21_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "axinite_126_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/axinite_126_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "baryte_54_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/baryte_54_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "beryl_122_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/beryl_122_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "beryl_155_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/beryl_155_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "beryl_165_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/beryl_165_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "beryl_171_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/beryl_171_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "beryl_228_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/beryl_228_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "beryl_7_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/beryl_7_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "biotite_101_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/biotite_101_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "biotite_255_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/biotite_255_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "bismuth_104_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/bismuth_104_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "bismuthinite_56_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/bismuthinite_56_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "boleite_151_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/boleite_151_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "boracite_58_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/boracite_58_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "bornite_46_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/bornite_46_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "calcite_188_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/calcite_188_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "calcite_20_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/calcite_20_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "calcite_69_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/calcite_69_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "calcite_80_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/calcite_80_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "casserite_52_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/casserite_52_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "cerussite_127_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/cerussite_127_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "chalcocite_106_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/chalcocite_106_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "chalcocite_177_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/chalcocite_177_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "chalcocite_184_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/chalcocite_184_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "chalcocite_26_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/chalcocite_26_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "chalcopyrite_119_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/chalcopyrite_119_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "chalcopyrite_178_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/chalcopyrite_178_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "chalcopyrite_181_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/chalcopyrite_181_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "chalcopyrite_29_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/chalcopyrite_29_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "chlorite_162_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/chlorite_162_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "chlorite_230_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/chlorite_230_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "chondrodite_57_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/chondrodite_57_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "chromite_17_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/chromite_17_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "chromite_239_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/chromite_239_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "chromite_270_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/chromite_270_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "cinnabar_59_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/cinnabar_59_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "cobaltite_5_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/cobaltite_5_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "cobaltite_55_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/cobaltite_55_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "cobaltite_64_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/cobaltite_64_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "cobaltite_70_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/cobaltite_70_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "copper_203_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/copper_203_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "cordierite_170_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/cordierite_170_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "cordierite_173_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/cordierite_173_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "cordierite_2_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/cordierite_2_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "cordierite_247_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/cordierite_247_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "corundum_123_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/corundum_123_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "corundum_137_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/corundum_137_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "datolite_146_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/datolite_146_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "diopside_110_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/diopside_110_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "diopside_200_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/diopside_200_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "diopside_201_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/diopside_201_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "dioptase_41_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/dioptase_41_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "dolomite_231_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/dolomite_231_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "dolomite_252_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/dolomite_252_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "dolomite_8_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/dolomite_8_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "enstatite_1_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/enstatite_1_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "enstatite_248_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/enstatite_248_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "epidote_125_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/epidote_125_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "epidote_15_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/epidote_15_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "epidote_159_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/epidote_159_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "epidote_215_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/epidote_215_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "epidote_221_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/epidote_221_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "fluorite_225_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/fluorite_225_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "fluorite_263_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/fluorite_263_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "galena_154_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/galena_154_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "galena_182_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/galena_182_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "galena_192_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/galena_192_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "galena_72_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/galena_72_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "garnet_153_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/garnet_153_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "garnet_191_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/garnet_191_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "garnet_194_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/garnet_194_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "gehlenite_141_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/gehlenite_141_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "germanium_118_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/germanium_118_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "graphite_112_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/graphite_112_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "graphite_206_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/graphite_206_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "graphite_251_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/graphite_251_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "graphite_88_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/graphite_88_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "grossular_207_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/grossular_207_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "grossular_219_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/grossular_219_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "gypsum_186_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/gypsum_186_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "gypsum_197_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/gypsum_197_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "gypsum_240_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/gypsum_240_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "gypsum_65_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/gypsum_65_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "halite_152_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/halite_152_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "halite_158_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/halite_158_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "halite_180_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/halite_180_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "hematite_120_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/hematite_120_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "hematite_149_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/hematite_149_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "hematite_168_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/hematite_168_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "hematite_237_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/hematite_237_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "hematite_9_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/hematite_9_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "hemimorphite_60_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/hemimorphite_60_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "hornblende_38_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/hornblende_38_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "hornblende_78_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/hornblende_78_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "ilmenite_61_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/ilmenite_61_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "ilvaite_134_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/ilvaite_134_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "ilvaite_42_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/ilvaite_42_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "k-feldspar_224_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/k-feldspar_224_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "k-feldspar_30_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/k-feldspar_30_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "k-feldspar_32_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/k-feldspar_32_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "k-feldspar_33_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/k-feldspar_33_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "k-feldspar_76_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/k-feldspar_76_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "k-feldspar_77_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/k-feldspar_77_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "kaolinite_208_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/kaolinite_208_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "kyanite_128_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/kyanite_128_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "kyanite_3_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/kyanite_3_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "lepidolite_193_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/lepidolite_193_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "lepidolite_22_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/lepidolite_22_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "leucite_148_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/leucite_148_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "limonite_166_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/limonite_166_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "limonite_172_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/limonite_172_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "limonite_266_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/limonite_266_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "magnesite_210_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/magnesite_210_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "magnetite_10_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/magnetite_10_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "magnetite_103_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/magnetite_103_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "magnetite_139_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/magnetite_139_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "magnetite_238_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/magnetite_238_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "manganese_115_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/manganese_115_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "microcline_213_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/microcline_213_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "microcline_90_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/microcline_90_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "mohawkite_66_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/mohawkite_66_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "molybdenite_205_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/molybdenite_205_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "molybdenite_250_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/molybdenite_250_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "molybdenite_268_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/molybdenite_268_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "muscovite_260_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/muscovite_260_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "muscovite_98_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/muscovite_98_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "nickel_109_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/nickel_109_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "nickeline_4_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/nickeline_4_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "olivine_39_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/olivine_39_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "orthoclase_18_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/orthoclase_18_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "orthoclase_79_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/orthoclase_79_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "pargasite_45_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/pargasite_45_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "perovskite_53_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/perovskite_53_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "phlogopite_190_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/phlogopite_190_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "plagioclase_12_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/plagioclase_12_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "plagioclase_13_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/plagioclase_13_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "pyrite_11_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/pyrite_11_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "pyrite_183_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/pyrite_183_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "pyrite_249_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/pyrite_249_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "pyrite_35_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/pyrite_35_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "pyrolusite_95_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/pyrolusite_95_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "pyromorphite_105_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/pyromorphite_105_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "pyromorphite_81_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/pyromorphite_81_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "pyrrhotite_236_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/pyrrhotite_236_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "pyrrhotite_93_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/pyrrhotite_93_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "quartz_175_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/quartz_175_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "quartz_242_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/quartz_242_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "quartz_269_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/quartz_269_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "quartz_68_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/quartz_68_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "rhodochrosite_91_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/rhodochrosite_91_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "rutile_23_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/rutile_23_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "scapolite_211_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/scapolite_211_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "scapolite_40_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/scapolite_40_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "scheelite_43_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/scheelite_43_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "serpentine_114_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/serpentine_114_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "serpentine_167_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/serpentine_167_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "serpentine_243_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/serpentine_243_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "serpentine_28_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/serpentine_28_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "shungite_220_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/shungite_220_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "shungite_227_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/shungite_227_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "siderite_144_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/siderite_144_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "siderite_156_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/siderite_156_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "siderite_233_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/siderite_233_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "siderite_253_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/siderite_253_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "siderite_6_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/siderite_6_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "silicon_113_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/silicon_113_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "skutterudite_108_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/skutterudite_108_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "sodalite_89_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/sodalite_89_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "sphalerite_174_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/sphalerite_174_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "sphalerite_235_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/sphalerite_235_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "sphalerite_47_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/sphalerite_47_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "spinel_132_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/spinel_132_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "spinel_63_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/spinel_63_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "staurolite_147_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/staurolite_147_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "staurolite_209_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/staurolite_209_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "staurolite_212_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/staurolite_212_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "staurolite_222_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/staurolite_222_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "staurolite_67_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/staurolite_67_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "stephanite_94_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/stephanite_94_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "stibnite_107_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/stibnite_107_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "stibnite_169_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/stibnite_169_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "stillbitite-ca_196_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/stillbitite-ca_196_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "sulphur_204_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/sulphur_204_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "sulphur_261_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/sulphur_261_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "sulphur_84_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/sulphur_84_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "talc_157_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/talc_157_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "talc_245_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/talc_245_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "talc_265_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/talc_265_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "tantalum_121_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/tantalum_121_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "tellurium_117_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/tellurium_117_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "tetrahedrite_0_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/tetrahedrite_0_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "tetrahedrite_87_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/tetrahedrite_87_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "titanite_138_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/titanite_138_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "titanite_50_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/titanite_50_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "topaz_129_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/topaz_129_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "topaz_136_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/topaz_136_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "tourmaline_111_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/tourmaline_111_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "tourmaline_27_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/tourmaline_27_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "tourmaline_271_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/tourmaline_271_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "tremolite_163_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/tremolite_163_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "tremolite_202_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/tremolite_202_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "tremolite_226_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/tremolite_226_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "uvarovite_241_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/uvarovite_241_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "uvarovite_246_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/uvarovite_246_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "vanadinite_133_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/vanadinite_133_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "vanadium_124_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/vanadium_124_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "vesuvianite_131_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/vesuvianite_131_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "vesuvianite_145_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/vesuvianite_145_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "vesuvianite_51_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/vesuvianite_51_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "willemite_37_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/willemite_37_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "wolframite_179_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/wolframite_179_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "wollastonite_160_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/wollastonite_160_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "wollastonite_176_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/wollastonite_176_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "wollastonite_244_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/wollastonite_244_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "wurtzite_86_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/wurtzite_86_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "zinkenite_44_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/zinkenite_44_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "zircon_130_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/zircon_130_spectrum.csv",
+    "telecharge": true
+  },
+  {
+    "collection": "mineraux",
+    "fichier": "zircon_19_spectrum.csv",
+    "source": "https://users.aalto.fi/~lainei1/assets/minerals/mineral2019/spectra/plotly/zircon_19_spectrum.csv",
+    "telecharge": true
+  }
+]
