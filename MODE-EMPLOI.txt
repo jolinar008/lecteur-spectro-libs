@@ -1,13 +1,68 @@
-LECTEUR SPECTRO LIBS · iLM — v1.0.0 — 10 décembre 2026
+﻿LECTEUR SPECTRO LIBS · iLM — v1.4.0 — 11 décembre 2026
 
 DÉMARRAGE DE LA VERSION PRÊTE À L'EMPLOI
 
-1. Extraire entièrement LecteurSpectro-ILM-Windows-v1.0.0.zip dans un
+1. Extraire entièrement LecteurSpectro-ILM-Windows-v1.4.0.zip dans un
    dossier accessible en écriture. Ne pas lancer l'EXE depuis l'archive.
 2. Ouvrir LecteurSpectro-Identification-ILM-Materiaux.exe.
    Le logo iLM est intégré. Windows avec .NET Framework 4.8 est nécessaire.
 3. Les bases NIST-ASD-5.12 et Aalto-LASOLIBS sont déjà installées.
    Garder ces dossiers à côté de l'exécutable.
+
+ORIENTATION DES VOIES DAT
+
+Le lecteur applique la correction horizontale indiquée par miroir_x dans
+la calibration de chaque voie, en combinaison avec Zigzag. Si le champ est
+absent ou faux, seule la direction du balayage intervient. Les positions
+des spectres manquants ne sont pas déduites de cette correction.
+
+IDENTIFICATION ET COMPARAISON
+
+Choisir la base NIST et le mode « NIST 1.4 · ajustement », puis lancer
+« Identifier les matériaux ». Pour comparer les classements, choisir
+« NIST 1.2.1 · adaptatif » ou « NIST 1.0.0 · fixe » et relancer.
+Les autres bases gardent leur classement expérimental. Le mode choisi
+s’applique à la vérification NIST des éléments associés aux candidats.
+
+Dans « Candidats et cartes de raies… », choisir un élément et cliquer
+sur « Vérifier avec NIST ». Le sélecteur local change la liste consultée
+sans modifier la segmentation ni le classement principal. La moyenne
+corrigée peut être affichée à la place du signal brut. Les cartes de
+raies utilisent le canal mesuré et le contraste à +/- 7 canaux.
+
+ALGORITHME 1.4 ET LIMITES
+
+Le détecteur 1.2.1 fournit les pics initiaux. Sur neuf canaux corrigés
+par pic, le logiciel ajuste une gaussienne et un Voigt par moindres
+carrés. Il privilégie la gaussienne si le gain de R² reste sous 0,0005.
+Les ajustements avec R² inférieur à 0,80 sont écartés. Le modèle décrit
+un pic isolé. Les superpositions peuvent déplacer le centre estimé.
+En U16, un seul code 65 535 dans une zone marque le canal comme saturé.
+Tout pic dont la fenêtre touche ce canal est exclu du calcul 1.4.
+Cette règle prudente peut éliminer une raie présente dans d’autres tirs.
+Les formats Double et SIF ne font pas l’objet de ce contrôle.
+
+Chaque pic retient par élément la raie la plus proche à +/- 0,06 nm.
+Une référence ne compte qu’une fois par élément. Trois concordances
+distinctes sont nécessaires pour entrer dans le classement.
+Poids = R² × exp(-0,5 × (écart en nm / 0,03)²) / racine(1 + A).
+A compte les autres éléments présents dans la fenêtre. L’indice est la
+somme des six meilleurs poids multipliée par 100/6. Les places vides
+comptent zéro. Sous 40, la carte indique « Indéterminé ». Si le premier
+score dépasse le second de 25 % ou moins, le classement est ambigu.
+Ces seuils sont expérimentaux. L’indice ne donne ni probabilité de
+présence ni concentration. Vérifier les résultats sur des étalons.
+
+DÉTECTION INITIALE
+
+Le fond SNIP linéaire est estimé par segment continu, avec un rayon
+décroissant de 24 à 1 canal. Le détecteur cherche des maxima corrigés
+dépassant la médiane locale d’au moins 5 unités et 5 écarts types estimés.
+Sur +/- 32 canaux, sigma = 1,4826 × MAD des différences / racine de 2.
+La MAD mesure l’écart absolu médian autour de la médiane des différences.
+La tolérance NIST reste de +/- 0,06 nm. Les sept canaux de chaque bord
+sont exclus. Les réglages sont expérimentaux, à évaluer sur des étalons.
+Une concordance supplémentaire peut provenir du bruit ou d’une interférence.
 
 OUVRIR ET AFFICHER UNE CARTOGRAPHIE
 
@@ -71,11 +126,11 @@ ChemiCam Tokyo est facultative et n'est pas incluse dans ce ZIP (plus de
 5 Go). Télécharger le dépôt officiel, puis placer calibrationDB, sampleDB
 et spectraDB dans ChemiCam-Tokyo à côté de l'EXE :
 https://github.com/ocean-perception/chemicam_open_database
-Les instructions Git et la citation de cette base sont dans README.md.
+
 
 SOURCES ET RECOMPILATION
 
-Les sources LecteurSpectro.cs, Identification.cs, le logo dans Assets et
+Les sources LecteurSpectro.cs, Identification.cs, Detection.cs, Ajustement.cs, le logo dans Assets et
 Compiler-LecteurSpectro.ps1 sont fournis. Le script compile le lecteur
 avec le compilateur C# du .NET Framework installé sous Windows.
 Le fichier SHA256SUMS.txt contient les empreintes des fichiers du paquet.

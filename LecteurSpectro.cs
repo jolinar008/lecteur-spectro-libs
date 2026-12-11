@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Globalization;
@@ -20,6 +20,12 @@ sealed class WavelengthCalibration
     public double[] longueurs_onde { get; set; }
     public int nx { get; set; }
     public int ny { get; set; }
+    public bool miroir_x { get; set; }
+    public static bool ReverseColumns(string path)
+    {
+        var calibration = Load(path);
+        return calibration != null && calibration.miroir_x;
+    }
     public int spectres_manquants { get; set; }
 
     public static WavelengthCalibration Load(string dataFile)
@@ -235,7 +241,7 @@ sealed class NistSignatures
         return Describe(values, out candidates);
     }
 
-    public string Describe(double[] values, out Candidate[] candidates)
+    public string Describe(double[] values, out Candidate[] candidates, PeakAnalysis analysis = null)
     {
         var peaks = new int[peakLimit];
         var contrasts = new double[peakLimit];
@@ -245,6 +251,13 @@ sealed class NistSignatures
         for (int p = 7; p < wavelengths.Length - 7; p++)
         {
             if (segments != null && segments[p - 7] != segments[p + 7]) continue;
+            if (analysis != null)
+            {
+                int band = segments == null ? 0 : segments[p];
+                pixelContrasts[p] = analysis.Peaks[p];
+                segmentMax[band] = Math.Max(segmentMax[band], pixelContrasts[p]);
+                continue;
+            }
             double peak = values[p];
             if (!(peak > values[p - 1] && peak >= values[p + 1])) continue;
             double background = (values[p - 7] + values[p + 7]) / 2;
@@ -716,7 +729,14 @@ sealed class SpectralZones
                     counts[zone]++;
                     double[] sum = means[zone].Intensity;
                     int start = column * size;
-                    for (int p = 0; p < sum.Length; p++) sum[p] += Intensity(row, start, format, p);
+                    if (format == SpectrumFormat.U16 && means[zone].Saturated == null)
+                        means[zone].Saturated = new bool[sum.Length];
+                    for (int p = 0; p < sum.Length; p++)
+                    {
+                        double value = Intensity(row, start, format, p);
+                        sum[p] += value;
+                        if (format == SpectrumFormat.U16 && value == ushort.MaxValue) means[zone].Saturated[p] = true;
+                    }
                 }
             }
         }
@@ -732,6 +752,7 @@ sealed class SpectralZones
     public static SpectralZones Build(string path, int width, bool zigzag, SpectrumFormat format, int requestedZones,
         Action<int> progress, bool contours, SifSpectra sif = null, int rowsRequested = 0)
     {
+        bool mirrorX = sif == null && WavelengthCalibration.ReverseColumns(path);
         int pixels = sif == null ? Spectrum.Pixels : sif.Axis.Length;
         int size = sif == null ? Spectrum.RecordSize(format) : checked(pixels * sizeof(float));
         long offset = sif == null ? 0 : sif.DataOffset;
@@ -787,7 +808,7 @@ sealed class SpectralZones
                 try
                 {
                     if (format == SpectrumFormat.U16 && sif == null)
-                        ClassifyU16(path, total, width, zigzag, mean, axes, centers, labels, tones,
+                        ClassifyU16(path, total, width, zigzag, mirrorX, mean, axes, centers, labels, tones,
                             means, counts, histogram, progress);
                     else for (int y = 0; y < height; y++)
                     {
@@ -807,7 +828,7 @@ sealed class SpectralZones
                                 means[zone].Intensity[p] += intensity;
                                 signal += Math.Max(0, intensity);
                             }
-                            int x = zigzag && y % 2 != 0 ? width - 1 - column : column;
+                            int x = Spectrum.Column(column, y, width, zigzag, mirrorX);
                             int pixel = y * width + x;
                             int tone = (int)Math.Min(ToneBins - 1, 24 * Math.Log(1 + signal / pixels));
                             labels[pixel] = (byte)(zone + 1);
@@ -894,7 +915,7 @@ sealed class SpectralZones
 
     // Un lecteur sequentiel et deux tampons bornes : le disque prepare le bloc suivant
     // pendant que les coeurs CPU classent le bloc courant.
-    static void ClassifyU16(string path, long total, int width, bool zigzag, double[] mean,
+    static void ClassifyU16(string path, long total, int width, bool zigzag, bool mirrorX, double[] mean,
         double[][] axes, double[][] centers, byte[] labels, byte[] tones, Spectrum[] means,
         int[] counts, int[,] histogram, Action<int> progress)
     {
@@ -925,7 +946,7 @@ sealed class SpectralZones
                     Parallel.For(0, workerCount, options, worker => {
                         int begin = blockRecords * worker / workerCount;
                         int end = blockRecords * (worker + 1) / workerCount;
-                        workers[worker].Process(block, begin, end, size, blockFirst, width, zigzag,
+                        workers[worker].Process(block, begin, end, size, blockFirst, width, zigzag, mirrorX,
                             mean, axes, centers, labels, tones);
                     });
                 }
@@ -947,7 +968,12 @@ sealed class SpectralZones
             for (int zone = 0; zone < means.Length; zone++)
             {
                 counts[zone] += worker.Counts[zone];
-                for (int p = 0; p < Spectrum.Pixels; p++) means[zone].Intensity[p] += worker.Sums[zone][p];
+                if (means[zone].Saturated == null) means[zone].Saturated = new bool[Spectrum.Pixels];
+                for (int p = 0; p < Spectrum.Pixels; p++)
+                {
+                    means[zone].Intensity[p] += worker.Sums[zone][p];
+                    means[zone].Saturated[p] |= worker.Saturated[zone][p];
+                }
                 for (int tone = 0; tone < ToneBins; tone++) histogram[zone, tone] += worker.Histogram[zone, tone];
             }
     }
@@ -955,6 +981,7 @@ sealed class SpectralZones
     sealed class U16Classifier
     {
         public readonly double[][] Sums;
+        public readonly bool[][] Saturated;
         public readonly int[] Counts;
         public readonly int[,] Histogram;
         readonly double[] bins = new double[Features], features = new double[Features], projected = new double[Components];
@@ -962,12 +989,13 @@ sealed class SpectralZones
 
         public U16Classifier(int zones)
         {
+            Saturated = Enumerable.Range(0, zones).Select(i => new bool[Spectrum.Pixels]).ToArray();
             Sums = new double[zones][];
             for (int i = 0; i < zones; i++) Sums[i] = new double[Spectrum.Pixels];
             Counts = new int[zones]; Histogram = new int[zones, ToneBins];
         }
 
-        public void Process(byte[] raw, int begin, int end, int size, int first, int width, bool zigzag,
+        public void Process(byte[] raw, int begin, int end, int size, int first, int width, bool zigzag, bool mirrorX,
             double[] mean, double[][] axes, double[][] centers, byte[] labels, byte[] tones)
         {
             double[] a0 = axes[0], a1 = axes[1], a2 = axes[2], a3 = axes[3], a4 = axes[4], a5 = axes[5];
@@ -1003,9 +1031,14 @@ sealed class SpectralZones
                 int zone = Nearest(projected, centers);
                 Counts[zone]++;
                 double[] sumSpectrum = Sums[zone];
-                for (int p = 0; p < decoded.Length; p++) sumSpectrum[p] += decoded[p];
+                var saturation = Saturated[zone];
+                for (int p = 0; p < decoded.Length; p++)
+                {
+                    sumSpectrum[p] += decoded[p];
+                    if (decoded[p] == ushort.MaxValue) saturation[p] = true;
+                }
                 int n = first + record, y = n / width, column = n % width;
-                int x = zigzag && y % 2 != 0 ? width - 1 - column : column;
+                int x = Spectrum.Column(column, y, width, zigzag, mirrorX);
                 int pixel = y * width + x;
                 int tone = (int)Math.Min(ToneBins - 1, 24 * Math.Log(1 + signal / Spectrum.Pixels));
                 labels[pixel] = (byte)(zone + 1);
@@ -1235,6 +1268,7 @@ static class RgbSurfaceMap
         var limits = new int[inputs.Length, 4];
         var streams = new FileStream[inputs.Length];
         var counts = new long[inputs.Length];
+        var mirrors = inputs.Select(item => WavelengthCalibration.ReverseColumns(item.Path)).ToArray();
         var sample = new byte[size];
         var sums = new double[3];
         var samples = new int[3];
@@ -1264,7 +1298,7 @@ static class RgbSurfaceMap
                 Array.Clear(samples, 0, 3);
                 for (int c = 0; c < inputs.Length; c++)
                 {
-                    long channelIndex = index;
+                    long channelIndex = Spectrum.Index((int)(index % width), (int)(index / width), width, false, mirrors[c]);
                     if (channelIndex >= counts[c]) continue;
                     streams[c].Position = channelIndex * size;
                     Read(streams[c], sample, size);
@@ -1305,7 +1339,7 @@ static class RgbSurfaceMap
                             Read(streams[c], row, n * size);
                             for (int column = 0; column < n; column++)
                             {
-                                int aligned = column;
+                                int aligned = Spectrum.Column(column, y, width, false, mirrors[c]);
                                 Accumulate(row, column * size, format, limits, c, rowSums, rowSamples, aligned * 3);
                             }
                         }
@@ -1385,6 +1419,7 @@ static class RgbSurfaceMap
     {
         int pixels = sif == null ? Spectrum.Pixels : sif.Axis.Length;
         if (pixels < 3) throw new InvalidDataException("La carte RGB nécessite au moins trois points par spectre.");
+        bool mirrorX = sif == null && WavelengthCalibration.ReverseColumns(input);
         int recordSize = sif == null ? Spectrum.RecordSize(format) : checked(pixels * sizeof(float));
         long offset = sif == null ? 0 : sif.DataOffset;
         using (var stream = new FileStream(input, FileMode.Open, FileAccess.Read, FileShare.Read, 65536,
@@ -1437,7 +1472,7 @@ static class RgbSurfaceMap
                         for (int column = 0; column < spectra; column++)
                         {
                             int start = column * recordSize;
-                            int x = zigzag && y % 2 != 0 ? width - 1 - column : column;
+                            int x = Spectrum.Column(column, y, width, zigzag, mirrorX);
                             int color = 0;
                             for (int band = 0; band < 3; band++)
                             {
@@ -1491,6 +1526,7 @@ sealed class Spectrum
 {
     public const int Pixels = 2048;
     public readonly double[] Intensity;
+    public bool[] Saturated;
     public uint Timestamp;
 
     public Spectrum(int pixels = Pixels) { Intensity = new double[pixels]; }
@@ -2000,19 +2036,20 @@ sealed class SpectroForm : Form
     string displayedZonesVersion;
     string[] zoneMatches;
     MaterialZone[] materialZones;
+    int detectionMode;
     readonly FlowLayoutPanel materialBar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
     bool updating;
 
     public SpectroForm(string initialFile)
     {
-        Text = "Lecteur de spectres";
+        Text = "Lecteur de spectres v1.4.0";
         ClientSize = new Size(1600, 1000);
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(620, 420);
         var branding = new Panel { Dock = DockStyle.Top, Height = 80, BackColor = Color.White,
             Padding = new Padding(12, 4, 12, 4) };
         var brandFont = new Font("Segoe UI", 17, FontStyle.Bold);
-        var brandTitle = new Label { Dock = DockStyle.Fill, Text = "Lecteur de spectres",
+        var brandTitle = new Label { Dock = DockStyle.Fill, Text = "Lecteur de spectres v1.4.0",
             TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Font = brandFont,
             ForeColor = Color.FromArgb(116, 35, 145) };
         var logo = new PictureBox { Dock = DockStyle.Right, Width = 160,
@@ -2243,7 +2280,14 @@ sealed class SpectroForm : Form
             catch (Exception ex) { if (!IsDisposed) MessageBox.Show(this, ex.Message); }
             finally { if (!IsDisposed) validate.Enabled = true; }
         };
-        materialBar.Controls.AddRange(new Control[] { identify, inspect, saveStandard, validate });
+        var legacy = new ComboBox { Width = 205, DropDownStyle = ComboBoxStyle.DropDownList };
+        legacy.Items.AddRange(MaterialZone.Modes);
+        legacy.SelectedIndex = 0;
+        legacy.SelectedIndexChanged += delegate {
+            detectionMode = legacy.SelectedIndex;
+            status.Text = "Relancez l’identification pour appliquer le nouveau détecteur NIST.";
+        };
+        materialBar.Controls.AddRange(new Control[] { identify, inspect, saveStandard, validate, legacy });
         surface.Controls.Add(materialBar);
         var export = new Button { Text = "Exporter la carte…", AutoSize = true };
         export.Click += async delegate {
@@ -2457,7 +2501,7 @@ sealed class SpectroForm : Form
         plot.Wavelengths = wavelengths;
         surfacePlot.Wavelengths = wavelengths;
         UpdateLegend();
-        Text = "Lecteur de spectres — " + (next.Length == 1 ? Path.GetFileName(path) : next.Length + " voies");
+        Text = "Lecteur de spectres v1.4.0 — " + (next.Length == 1 ? Path.GetFileName(path) : next.Length + " voies");
         updating = true;
         try
         {
@@ -2514,7 +2558,7 @@ sealed class SpectroForm : Form
                 width.Value = columns;
         }
         finally { updating = false; }
-        Text = "Lecteur de spectres — " + Path.GetFileName(path);
+        Text = "Lecteur de spectres v1.4.0 — " + Path.GetFileName(path);
         UpdateLegend();
         RefreshSpectrum();
         InvalidateInformation();
@@ -2708,7 +2752,7 @@ sealed class SpectroForm : Form
         var measured = new SpectralZones[inputs.Length];
         for (int i = 0; i < inputs.Length; i++)
         {
-            measured[i] = inputs[i].Path == primary ? zones : zones.Measure(inputs[i].Path, width, zigzag, format);
+            measured[i] = inputs[i].Path == primary ? zones : zones.Measure(inputs[i].Path, width, zigzag, format, WavelengthCalibration.ReverseColumns(inputs[i].Path));
             if (format != SpectrumFormat.Sif) progress.Report(50 + (i + 1) * 35 / inputs.Length);
         }
         var joint = new JointSpectrum[zones.Means.Length];
@@ -2718,6 +2762,7 @@ sealed class SpectroForm : Form
             var axis = new System.Collections.Generic.List<double>();
             var intensities = new System.Collections.Generic.List<double>();
             var segments = new System.Collections.Generic.List<int>();
+            var saturation = new List<bool>();
             var used = new System.Collections.Generic.List<string>();
             int segment = 0;
             double last = double.NegativeInfinity;
@@ -2735,6 +2780,8 @@ sealed class SpectroForm : Form
                     axis.Add(wavelengths[p]);
                     int pixel = inputs[i].PixelOrder == null ? p : inputs[i].PixelOrder[p];
                     intensities.Add(measured[i].Means[z].Intensity[pixel]);
+                    var mask = measured[i].Means[z].Saturated;
+                    saturation.Add(mask != null && mask[pixel]);
                     segments.Add(segment);
                 }
                 last = wavelengths[wavelengths.Length - 1];
@@ -2743,7 +2790,7 @@ sealed class SpectroForm : Form
             if (axis.Count < 2) continue;
             joint[z] = new JointSpectrum { Axis = axis.ToArray(), Values = intensities.ToArray(), Segments = segments.ToArray() };
             details[z] = new MaterialZone { Spectrum = joint[z], Inputs = inputs, Air = air,
-                DatabaseName = DatabaseNames[database], UsesNist = database == 0 };
+                Mode = detectionMode, Saturation = format == SpectrumFormat.U16 ? saturation.ToArray() : null, DatabaseName = DatabaseNames[database], UsesNist = database == 0 };
             coverage[z] = string.Join(" · ", used);
         }
         var result = new string[zones.Means.Length];
@@ -2762,11 +2809,18 @@ sealed class SpectroForm : Form
                 {
                     var spectrum = joint[z];
                     if (spectrum == null) continue;
+                    if (details[z].Mode == 0)
+                    {
+                        var engine = Evidence.Get(databaseFile, air);
+                        details[z].Evidence = engine;
+                        result[z] = engine.Rank(details[z]);
+                        continue;
+                    }
                     if (previous == null || !SameGrid(previous, spectrum))
                         reference = NistSignatures.Get(spectrum.Axis, databaseFile, air, spectrum.Segments);
                     previous = spectrum;
                     NistSignatures.Candidate[] candidates;
-                    result[z] = reference.Describe(spectrum.Values, out candidates) + "\r\nRaies : moyenne mesurée / NIST";
+                    result[z] = reference.Describe(spectrum.Values, out candidates, details[z].Analysis) + "\r\nRaies : moyenne mesurée / NIST";
                     details[z].NistCandidates = candidates;
                 }
             }
@@ -2780,6 +2834,11 @@ sealed class SpectroForm : Form
                 var zone = details[z];
                 if (zone == null) continue;
                 zone.Evidence = evidence;
+                if (zone.Mode == 0)
+                {
+                    var fits = zone.Fitted;
+                    result[z] += "\r\n" + zone.SaturationReport;
+                }
                 var checkedElements = new Dictionary<string, string>(StringComparer.Ordinal);
                 foreach (var hit in zone.Hits) {
                     var items = new List<string>();
@@ -2790,6 +2849,7 @@ sealed class SpectroForm : Form
                             List<double> gap;
                             var peaks = evidence.Find(zone, element, out gap).Where(f => f.Detected).ToList();
                             check = string.Format("{0} : {1} pics dont {2} sans autre élément à ±0,06 nm", element, peaks.Count, peaks.Count(f => f.Alternatives == 0));
+                            if (zone.Mode == 0) check += string.Format(" · indice {0:F1}/100", Evidence.Confidence(peaks));
                             checkedElements.Add(element, check);
                         }
                         items.Add(check);
@@ -2918,7 +2978,8 @@ sealed class SpectroForm : Form
                 y.Maximum = (count - 1) / columns;
                 int row = (int)y.Value;
                 x.Maximum = columns - 1;
-                long index = Spectrum.Index((int)x.Value, row, columns, zigzag.Checked);
+                bool mirrorX = channels.Length > 0 && channels[0].Calibration != null && channels[0].Calibration.miroir_x;
+                long index = Spectrum.Index((int)x.Value, row, columns, zigzag.Checked, mirrorX);
                 Spectrum spectrum = Spectrum.Read(reader, index, selected);
                 plot.Data = spectrum;
                 string timestamp = spectrum.Timestamp.ToString("N0");
@@ -2928,7 +2989,7 @@ sealed class SpectroForm : Form
                     wavelengths[0], wavelengths[wavelengths.Length - 1]);
                 status.Text = String.Format("  Spectre {0:N0} / {1:N0}   |   Horodatage {2}{3}",
                     index + 1, count, timestamp, range);
-                if (channels.Length > 1) RefreshChannels(index, selected);
+                if (channels.Length > 1) RefreshChannels(selected);
             }
         }
         catch (InvalidDataException error) { status.Text = "  " + error.Message; }
@@ -2945,7 +3006,7 @@ sealed class SpectroForm : Form
         }
     }
 
-    void RefreshChannels(long index, SpectrumFormat selected)
+    void RefreshChannels(SpectrumFormat selected)
     {
         var traces = new System.Collections.Generic.List<SpectrumTrace>();
         var notes = new System.Collections.Generic.List<string>();
@@ -2962,7 +3023,8 @@ sealed class SpectroForm : Form
                     {
                         if (reader.BaseStream.Length % size != 0)
                             throw new InvalidDataException("Taille incompatible avec le format choisi.");
-                        sample = Spectrum.Read(reader, index, selected);
+                        long channelIndex = Spectrum.Index((int)x.Value, (int)y.Value, (int)width.Value, zigzag.Checked, channel.Calibration.miroir_x);
+                        sample = Spectrum.Read(reader, channelIndex, selected);
                     }
                 }
                 traces.Add(new SpectrumTrace { Data = sample, Wavelengths = channel.Calibration.longueurs_onde,

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -19,6 +19,27 @@ sealed class MaterialZone
     public string DatabaseName;
     public bool UsesNist;
     public Evidence Evidence;
+    public static readonly string[] Modes = { "NIST 1.4 · ajustement", "NIST 1.2.1 · adaptatif", "NIST 1.0.0 · fixe" };
+    public int Mode;
+    public bool Adaptive { get { return Mode != 2; } }
+    public bool[] Saturation;
+    public int RejectedSaturated;
+    public string SaturationReport
+    {
+        get { return Saturation == null ? "Saturation non évaluée (hors U16)" :
+            string.Format("U16 · {0} canaux saturés · {1} pics exclus", Saturation.Count(v => v), RejectedSaturated); }
+    }
+    List<Evidence.Finding> fitted;
+    public List<Evidence.Finding> Fitted
+    {
+        get { return fitted ?? (fitted = Evidence.FitLines(this)); }
+    }
+    PeakAnalysis analysis;
+    public PeakAnalysis CorrectedProfile
+    {
+        get { return analysis ?? (analysis = new PeakAnalysis(Spectrum.Values, Spectrum.Segments)); }
+    }
+    public PeakAnalysis Analysis { get { return Adaptive ? CorrectedProfile : null; } }
 
     public static string[] Elements(string root, string name, string source, bool tokyo, bool standard)
     {
@@ -52,7 +73,7 @@ sealed class MaterialZone
     }
 }
 
-sealed class Evidence
+sealed partial class Evidence
 {
     public sealed class Line
     {
@@ -67,8 +88,16 @@ sealed class Evidence
         public int Pixel, Alternatives;
         public double Contrast;
         public bool Detected;
+        public FittedPeak Fit;
+        public double Weight
+        {
+            get { return Fit.Quality * Math.Exp(-.5 * Math.Pow((Fit.Center-Line.Nm)/.03,2)) / Math.Sqrt(1+Alternatives); }
+        }
         public override string ToString()
         {
+            if (Fit != null)
+                return string.Format("{0} {1:F4} nm · {2} {3:F4} nm · Δ {4:+0.0000;-0.0000;0} nm · R² {5:F3} · {6} autres éléments",
+                    Line.Element, Line.Nm, Fit.Model, Fit.Center, Fit.Center-Line.Nm, Fit.Quality, Alternatives);
             return string.Format("{0} {1:F3} nm (NIST)  ·  {2}  ·  {3} autre(s) élément(s) à ±0,06 nm",
                 Line.Element, Line.Nm, Detected ? "pic mesuré à " + Input.Wavelengths[Pixel].ToString("F3") + " nm" :
                 "aucun pic concordant", Alternatives);
@@ -123,6 +152,16 @@ sealed class Evidence
     }
     public List<Finding> Find(MaterialZone zone, string element, out List<double> gap)
     {
+        if (zone.Mode == 0)
+        {
+            gap = new List<double>();
+            return zone.Fitted.Where(f => f.Line.Element == element).ToList();
+        }
+        return FindWithProfile(zone, element, out gap, zone.Analysis);
+    }
+
+    public List<Finding> FindWithProfile(MaterialZone zone, string element, out List<double> gap, PeakAnalysis profile, bool positionsOnly = false)
+    {
         var s = zone.Spectrum;
         var found = new Dictionary<int, Finding>();
         gap = new List<double>();
@@ -136,9 +175,18 @@ sealed class Evidence
             if (p > 0 && l.Nm - s.Axis[p-1] < s.Axis[p] - l.Nm) p--;
             int center = p;
             double best = double.NegativeInfinity;
-            for (int k = Lower(s.Axis, l.Nm - .06); k < s.Axis.Length && s.Axis[k] <= l.Nm + .06; k++)
+            for (int k = Lower(s.Axis, l.Nm - .06); !positionsOnly && k < s.Axis.Length && s.Axis[k] <= l.Nm + .06; k++)
             {
                 if (k < 7 || k+7 >= s.Axis.Length || s.Segments[k-7] != s.Segments[k+7] || s.Segments[k] != s.Segments[center]) continue;
+                if (profile != null)
+                {
+                    if (profile.Peaks[k] > 0 && profile.Peaks[k] > best)
+                    {
+                        best = profile.Peaks[k];
+                        p = k;
+                    }
+                    continue;
+                }
                 double bg = (s.Values[k-7] + s.Values[k+7]) / 2;
                 double contrast = s.Values[k] - bg;
                 if (s.Values[k] > s.Values[k-1] && s.Values[k] >= s.Values[k+1] && contrast >= Math.Max(100, .12*bg) && contrast > best)
@@ -256,6 +304,7 @@ sealed class LocalStandards
 sealed class ProfileOverlay : Control
 {
     public JointSpectrum Measured;
+    public double[] Corrected;
     public double[] Pixel;
     public ReferenceSpectra.Hit Candidate;
     public Evidence.Line[] ReferenceLines = new Evidence.Line[0];
@@ -274,7 +323,7 @@ sealed class ProfileOverlay : Control
         var rect=new Rectangle(50,48,Width-80,Height-(nist ? 108 : 80));
         if(rect.Width<5 || rect.Height<5) return;
         e.Graphics.DrawRectangle(Pens.Gray,rect);
-        e.Graphics.DrawString((Pixel == null ? "Moyenne de la zone (bleu)" : "Moyenne de la zone (bleu) · Pixel sélectionné (vert)") +
+        e.Graphics.DrawString((Corrected != null ? "Moyenne corrigée SNIP (bleu)" : Pixel == null ? "Moyenne de la zone (bleu)" : "Moyenne de la zone (bleu) · Pixel sélectionné (vert)") +
             " · Signaux normalisés séparément",
             Font, Brushes.Black, 7, 5);
         string reference = r != null ? DatabaseName + " · " + Candidate.Name + " (orange)" :
@@ -305,8 +354,8 @@ sealed class ProfileOverlay : Control
             }
         }
         DrawTrace(e.Graphics, rect, span, r, Pens.DarkOrange);
-        DrawTrace(e.Graphics, rect, span, s.Values, Pens.RoyalBlue);
-        DrawTrace(e.Graphics, rect, span, Pixel, Pens.SeaGreen);
+        DrawTrace(e.Graphics, rect, span, Corrected ?? s.Values, Pens.RoyalBlue);
+        if (Corrected == null) DrawTrace(e.Graphics, rect, span, Pixel, Pens.SeaGreen);
         using (var marker = new Pen(Color.DarkViolet) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dash })
             foreach (double nm in SelectedLines)
             {
@@ -339,8 +388,9 @@ sealed class MaterialInspector : Form
     readonly ComboBox candidates=new ComboBox { Width=230,DropDownStyle=ComboBoxStyle.DropDownList };
     readonly ComboBox elements=new ComboBox { Width=80 };
     readonly ListBox lines=new ListBox { Dock=DockStyle.Fill, SelectionMode=SelectionMode.MultiExtended };
-    readonly Label summary=new Label { Dock=DockStyle.Top, Height=49, Padding=new Padding(8,5,4,0) };
+    readonly Label summary=new Label { Dock=DockStyle.Top, Height=74, Padding=new Padding(8,5,4,0) };
     readonly ProfileOverlay overlay=new ProfileOverlay { Dock=DockStyle.Top, Height=230 };
+    readonly ComboBox adaptive = new ComboBox { Width=195, DropDownStyle=ComboBoxStyle.DropDownList };
     readonly CheckBox detectedOnly=new CheckBox { Text="Pics concordants uniquement", AutoSize=true, Checked=true };
     readonly Button draw=new Button { Text="Cartographier la sélection", AutoSize=true, Enabled=false };
     readonly Label mapStatus=new Label { Dock=DockStyle.Top, Height=44, Padding=new Padding(8,5,4,0) };
@@ -362,6 +412,18 @@ sealed class MaterialInspector : Form
         var bar=new FlowLayoutPanel { Dock=DockStyle.Top,AutoSize=true };
         var find=new Button { Text="Vérifier avec NIST", AutoSize=true };
         bar.Controls.AddRange(new Control[] { new Label { Text="Candidat · "+data.DatabaseName, AutoSize=true }, candidates });
+        adaptive.Items.AddRange(MaterialZone.Modes);
+        adaptive.SelectedIndex = zone.Mode;
+        bar.Controls.Add(adaptive);
+        var corrected = new CheckBox { Text = "Afficher la moyenne corrigée", AutoSize = true };
+        corrected.CheckedChanged += delegate {
+            overlay.Corrected = corrected.Checked ? zone.CorrectedProfile.Corrected : null;
+            overlay.Invalidate();
+        };
+        bar.Controls.Add(corrected);
+        adaptive.SelectedIndexChanged += delegate {
+            if (verificationSummary != null) ShowLines();
+        };
         var verification = new FlowLayoutPanel { Dock=DockStyle.Top, AutoSize=true, Padding=new Padding(5,2,0,2) };
         verification.Controls.AddRange(new Control[] { new Label { Text="Élément à vérifier", AutoSize=true }, elements, find, detectedOnly, draw });
         var profile=new TabPage("Profil et raies");
@@ -470,9 +532,17 @@ sealed class MaterialInspector : Form
         element = char.ToUpperInvariant(element[0]) + element.Substring(1).ToLowerInvariant();
         ShowNistReference(element);
         List<double> gap;
-        verified = zone.Evidence.Find(zone, element, out gap);
-        verificationSummary = string.Format("Vérification NIST terminée · {0} · {1} pic(s) concordant(s) pour {2} position(s) de raie vérifiée(s).",
-            element, verified.Count(item => item.Detected), verified.Count);
+        var classic = zone.Evidence.FindWithProfile(zone, element, out gap, null);
+        var modern = zone.Evidence.FindWithProfile(zone, element, out gap, zone.CorrectedProfile);
+        var fitted = zone.Fitted.Where(f => f.Line.Element == element).ToList();
+        var matched = new HashSet<double>(fitted.Select(f => f.Line.Nm));
+        var missing = zone.Evidence.FindWithProfile(zone, element, out gap, null, true)
+            .Where(f => !matched.Contains(f.Line.Nm));
+        verified = adaptive.SelectedIndex == 0 ? fitted.Concat(missing).ToList() :
+            adaptive.SelectedIndex == 1 ? modern : classic;
+        verificationSummary = string.Format("{0} · Pics concordants · 1.0.0 : {1} · 1.2.1 : {2} · 1.4 : {3} · Indice 1.4 : {4:F1}/100\r\n{5}",
+            element, classic.Count(item => item.Detected), modern.Count(item => item.Detected),
+            fitted.Count, Evidence.Confidence(fitted), zone.SaturationReport);
         if (gap.Count > 0) verificationSummary += string.Format(" {0} raie(s) hors bandes mesurées.", gap.Count);
         UpdateLineList();
         if (lines.Items.Count > 0)
@@ -543,6 +613,7 @@ static class LineMaps
         var maps=selected.Select(f=>Enumerable.Repeat(float.NaN,count).ToArray()).ToArray();
         foreach(var group in Enumerable.Range(0,selected.Length).GroupBy(i=>selected[i].Input.Path)) {
             var indices=group.ToArray();
+            bool mirrorX = format != SpectrumFormat.Sif && WavelengthCalibration.ReverseColumns(group.Key);
             using(var stream=new FileStream(group.Key,FileMode.Open,FileAccess.Read,FileShare.Read,
                 1024*1024,FileOptions.SequentialScan)) {
                 const int recordsPerBlock=256;
@@ -554,7 +625,7 @@ static class LineMaps
                     while(at<bytes){int got=stream.Read(block,at,bytes-at);if(got==0)throw new EndOfStreamException();at+=got;}
                     for(int r=0;r<records;r++) {
                         int n=first+r, y=n/columns, x=n%columns, start=r*size;
-                        int pos=(int)Spectrum.Index(x,y,columns,reverse);
+                        int pos=(int)Spectrum.Index(x,y,columns,reverse,mirrorX);
                         foreach(int i in indices) {
                             int p=selected[i].Pixel;
                             double contrast=Value(block,start,p,format)-(Value(block,start,p-7,format)+Value(block,start,p+7,format))/2;
@@ -688,6 +759,11 @@ static class MaterialPalette
             {
                 if (zone.NistCandidates.Length == 0) continue;
                 var best = zone.NistCandidates[0];
+                if (zone.Mode == 0 && best.Score < 40)
+                {
+                    result[i] = new MaterialStyle("uncertain", "Indéterminé", Unknown.Color);
+                    continue;
+                }
                 bool ambiguous = zone.NistCandidates.Length > 1 && best.Score <= zone.NistCandidates[1].Score * 1.25;
                 result[i] = ForName(best.Element, ambiguous);
             }

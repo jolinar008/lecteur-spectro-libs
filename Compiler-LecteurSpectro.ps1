@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path -LiteralPath $compiler)) {
@@ -15,7 +15,7 @@ $logo = Join-Path $PSScriptRoot 'Assets\logo-ilm.png'
 
 & $compiler /nologo /utf8output /target:winexe /platform:anycpu /optimize+ `
     /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll `
-    "/resource:$logo,LecteurSpectro.LogoILM.png" "/out:$output" $source $identification
+    "/resource:$logo,LecteurSpectro.LogoILM.png" "/out:$output" $source $identification (Join-Path $PSScriptRoot 'Detection.cs') (Join-Path $PSScriptRoot 'Ajustement.cs')
 if ($LASTEXITCODE -ne 0) {
     throw "La compilation a échoué (code $LASTEXITCODE)."
 }

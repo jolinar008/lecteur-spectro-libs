@@ -1,10 +1,10 @@
 # Lecteur Spectro LIBS · iLM
 
-Lecteur Windows de spectres et de cartographies, avec identification assistée des matériaux et recherche de raies NIST. Version du 10 décembre 2026 : lecture et calcul des zones optimisés, couleurs fixes par matériau (fer en gris clair), légende affichée et exportée, logo iLM intégré. L'option Miroir X a été retirée ; le réglage Zigzag reste disponible.
+Lecteur Windows de spectres et de cartographies, avec identification assistée des matériaux et recherche de raies NIST. La version 1.4.0 ajuste les pics par profils gaussien et Voigt, repère les saturations U16 et classe les candidats NIST sur plusieurs raies. Les modes 1.2.1 et 1.0.0 restent disponibles pour comparer les résultats. L’indice sur 100 est expérimental et doit être vérifié sur des étalons. La correction horizontale suit le champ miroir_x de chaque calibration.
 
 ## Télécharger
 
-**Version prête à l'emploi : [release v1.0.0](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.0.0)** — [ZIP Windows avec NIST et Aalto déjà installées](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.0.0/LecteurSpectro-ILM-Windows-v1.0.0.zip). Extraire le ZIP entièrement, puis lancer l'EXE. Le fichier `MODE-EMPLOI.txt` accompagne le programme.
+**Version prête à l'emploi : [release v1.4.0](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.4.0)** — [ZIP Windows avec NIST et Aalto déjà installées](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.4.0/LecteurSpectro-ILM-Windows-v1.4.0.zip). Extraire le ZIP entièrement, puis lancer l'EXE. Le fichier `MODE-EMPLOI.txt` accompagne le programme.
 
 | Contenu | Téléchargement |
 | --- | --- |
@@ -57,7 +57,7 @@ Les bases proviennent de leurs auteurs respectifs. Conserver leurs attributions 
 
 ## Compiler
 
-Les deux fichiers C# et `Assets/logo-ilm.png` doivent être présents. Depuis le dossier des sources :
+Les quatre fichiers C# et `Assets/logo-ilm.png` doivent être présents. Depuis le dossier des sources :
 
 ```powershell
 powershell -NoProfile -File .\Compiler-LecteurSpectro.ps1
