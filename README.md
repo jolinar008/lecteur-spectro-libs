@@ -2,6 +2,10 @@
 
 Lecteur Windows de spectres et de cartographies, avec identification assistée des matériaux et recherche de raies NIST. La version 1.4.0 ajuste les pics par profils gaussien et Voigt, repère les saturations U16 et classe les candidats NIST sur plusieurs raies. Les modes 1.2.1 et 1.0.0 restent disponibles pour comparer les résultats. L’indice sur 100 est expérimental et doit être vérifié sur des étalons. La correction horizontale suit le champ miroir_x de chaque calibration.
 
+## Reprendre le projet
+
+La [fiche de reprise](REPRISE-AU-BUREAU.md) rassemble les nouveautés, les essais, les références scientifiques et les pistes pour continuer avec Codex.
+
 ## Télécharger
 
 **Version prête à l'emploi : [release v1.4.0](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.4.0)** — [ZIP Windows avec NIST et Aalto déjà installées](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.4.0/LecteurSpectro-ILM-Windows-v1.4.0.zip). Extraire le ZIP entièrement, puis lancer l'EXE. Le fichier `MODE-EMPLOI.txt` accompagne le programme.

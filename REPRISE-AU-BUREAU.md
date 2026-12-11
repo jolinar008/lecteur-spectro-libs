@@ -1,32 +1,36 @@
-# Reprendre au bureau — travail du 10 décembre 2026
+# Reprendre le Lecteur Spectro LIBS iLM avec Codex
 
-## Démarrer sur le PC du bureau
+## Version de référence
 
-1. Télécharger le [ZIP prêt à l’emploi v1.0.0](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.0.0/LecteurSpectro-ILM-Windows-v1.0.0.zip) depuis la [release](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.0.0).
-2. Extraire entièrement le ZIP dans un dossier accessible en écriture, puis lancer `LecteurSpectro-Identification-ILM-Materiaux.exe` (Windows, .NET Framework 4.8).
-3. Les bases NIST et Aalto sont déjà installées à côté du programme. Lire `MODE-EMPLOI.txt`.
-4. Les fichiers `.dat` sont déjà disponibles au bureau. Ouvrir les mesures et garder leur fichier de calibration `longueurs-onde-nm.json` à côté du `.dat` correspondant, s’il est utilisé pour cette acquisition. Vérifier format, dimensions, voies et Zigzag avant de calculer la carte.
+La version publiée est la [v1.4.0](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.4.0). Extraire le ZIP Windows complet, puis lancer l’exécutable avec .NET Framework 4.8. Les bases NIST ASD 5.12 et Aalto LASOLIBS sont incluses. Le [mode d’emploi](MODE-EMPLOI.txt) décrit les réglages et la compilation.
 
-## État du logiciel publié
+Ouvrir les mesures locales avec leur calibration `longueurs-onde-nm.json`. Vérifier le format, la largeur, les voies et Zigzag. Les mesures, calibrations personnelles et étalons restent locaux.
 
-- Lecture par blocs, prélecture et traitement parallèle des spectres U16 ; calcul des zones et cartes de raies optimisé.
-- Références et index NIST mis en cache avec invalidation quand les données ou la calibration changent.
-- Logo iLM intégré à l’EXE ; deux sources principales : `LecteurSpectro.cs` et `Identification.cs`. Script : `Compiler-LecteurSpectro.ps1`.
-- Option Miroir X retirée de l’interface ; Zigzag conservé pour les acquisitions en aller-retour.
-- Couleurs fixes par matériau ; fer en gris clair (`#C8CDD2`), légende à l’écran et dans les exports. Les matériaux restent des propositions à vérifier.
-- NIST : repères orange de positions dans une bande séparée du signal, sans hauteurs d’intensité artificielles. Après « Vérifier avec NIST », « Pics concordants uniquement » filtre à la fois la liste et le graphique. Bleu = moyenne de zone ; vert = pixel sélectionné ; violet = raies sélectionnées.
+## État du lecteur
 
-## Contenu et vérifications de la release
+- **Cartographie** — Lecture U16 par blocs, prélecture et traitement parallèle. Cartes RGB, segmentation par ACP et k-means, spectres moyens par zone et cartes de contraste de raies.
+- **v1.2** — Correction du fond SNIP par segment spectral et détection adaptative des pics à partir du bruit local.
+- **v1.2.1** — Application de `miroir_x` depuis la calibration de chaque voie, en combinaison avec Zigzag. Le projet suppose que les spectromètres partagent la même grille d’acquisition. Le recalage automatique entre voies est écarté.
+- **v1.4.0** — Ajustements gaussien et Voigt sur les pics détectés, estimation du centre et du R², exclusion des fenêtres touchant un canal saturé U16. Le classement NIST combine plusieurs raies, l’écart spectral, la qualité de l’ajustement et les interférences. Les modes 1.0.0 et 1.2.1 restent accessibles dans l’interface.
+- **Vérifications** — 29 contrôles reproduisent les résultats de la 1.2.1 en mode de comparaison, sur une et quatre voies. Les profils et l’exclusion d’un pic saturé ont aussi été testés sur des signaux simulés. L’indice sur 100 reste expérimental. Les candidats ambigus, dont le thorium dans certains essais, demandent une validation sur des matériaux connus. La validation graphique en usage réel reste à faire.
 
-- EXE iLM, sources, script de compilation et mode d’emploi.
-- NIST ASD 5.12 : export de raies et métadonnées ; Aalto : 37 références d’éléments et 243 de minéraux.
-- ChemiCam, facultative : [dépôt officiel](https://github.com/ocean-perception/chemicam_open_database) ; instructions dans le README. Elle n’est pas incluse dans le ZIP.
-- 11 contrôles d’affichage passés ; 16 résultats d’identification et de recherche de raies identiques à la version précédente.
-- ZIP extrait et vérifié : 291 empreintes correctes, logo incorporé, bases chargées et résultats conservés.
-- Empreinte SHA-256 du ZIP v1.0.0 : `e5a1fad61c1b73b6b09ff9548b45c42acf351818a0c7c1ea7cafe5d79c20f9e1`.
+## Pistes pour les prochains travaux
 
-## Continuer le développement
+| Priorité proposée | Travail | Vérification |
+| --- | --- | --- |
+| 1 | Ajouter à l’inspecteur un diagnostic inspiré d’ALIAS. Afficher les raies détectées, attendues mais absentes, interférées et hors couverture. Évaluer la détectabilité à partir du bruit local et mesurer la résolution spectrale par voie sur des raies isolées. | Comparer les modes 1.2.1 et 1.4 avec le diagnostic sur les mêmes spectres moyens. Tester d’abord Fe et Th, puis mesurer les erreurs sur des étalons connus. |
+| 2 | Cartographier le rapport de deux aires de raies après correction du fond, avec les deux cartes d’origine. Signaler les pixels où le dénominateur est trop faible. Relier un nuage de points par zone à la carte. | Vérifier les cartes sur des zones documentées. Interpréter le rapport comme un rapport de signaux tant qu’une calibration quantitative reste à établir. |
+| 3 | Étudier la fusion d’une micrographie optique RGB avec le cube LIBS. Recaler les deux modalités, équilibrer le poids des données optiques et LIBS, puis comparer les segmentations. | Comparer les grains visibles sur la micrographie avec les cartes LIBS, avant et après fusion. Le recalage concerne la micrographie et la carte LIBS. |
 
-Les sources à jour sont dans ce dépôt : [lecteur-spectro-libs](https://github.com/jolinar008/lecteur-spectro-libs). Le tag `v1.0.0` conserve l’état exact de la release. Pour reprendre avec un assistant, lui donner ce dépôt et cette fiche, puis préciser la modification souhaitée.
+Pour une comparaison de motifs inspirée d’ALIAS, utiliser des émissivités calculées à partir de paramètres atomiques et tenir compte de la couverture et de la réponse instrumentales. La disponibilité des paramètres nécessaires dans les données de référence est à vérifier.
 
-Les mesures personnelles et étalons ne sont pas inclus dans le dépôt public.
+## Références de travail
+
+- Álvarez-Llamas et al. (2024). Description du banc µ-LIBS à **1 kHz**, utilisé pour l’imagerie de pegmatites. [DOI 10.1039/D3JA00438D](https://doi.org/10.1039/D3JA00438D)
+- Noël et al. (2025). **ALIAS**, identification des raies sur spectres moyens, avec comparaison aux émissivités théoriques, couverture des raies et gestion des interférences. [DOI 10.1016/j.sab.2025.107255](https://doi.org/10.1016/j.sab.2025.107255)
+- Guerrini et al. (2026). Fusion d’une micrographie RGB et de la carte µ-LIBS du mortier de Saint-Irénée. Le § 3.1 décrit une acquisition à **1 kHz**, avec Avantes et Andor, de deux millions de points à 15 µm en environ 33 min. La marque de la platine reste à confirmer. [DOI 10.1016/j.sab.2026.107604](https://doi.org/10.1016/j.sab.2026.107604)
+- Fabre et al. (2026). Imagerie multi-échelle des sulfosels, discrimination par le rapport As/Sb et effets du mélange spatial sur l’étendue apparente des inclusions. [DOI 10.1016/j.sab.2026.107658](https://doi.org/10.1016/j.sab.2026.107658)
+
+## Point de départ pour un prochain chat Codex
+
+Ouvrir ce dépôt et indiquer la piste à traiter. Partir du tag `v1.4.0` pour comparer les résultats, puis consulter `LecteurSpectro.cs` pour la lecture et la cartographie, `Identification.cs` pour NIST et l’inspecteur, `Detection.cs` pour SNIP et `Ajustement.cs` pour les profils et le classement. Compiler avec `Compiler-LecteurSpectro.ps1`. Relever la version, les paramètres, la couverture spectrale, les résultats comparatifs et les limites observées.
