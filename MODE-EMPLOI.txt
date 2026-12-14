@@ -1,8 +1,20 @@
-﻿LECTEUR SPECTRO LIBS · iLM — v1.4.0 — 11 décembre 2026
+LECTEUR SPECTRO LIBS · iLM — v1.4.2 — 14 décembre 2026
+
+INTERFACE
+
+Dans « Profil et raies », cliquez près du sommet d’un pic bleu ou vert
+pour afficher sa longueur d’onde, son intensité et la concordance dans
+la liste de l’élément vérifié. La molette zoome ou dézoome autour du
+curseur. Un double-clic dans le profil ou « Vue complète » réinitialise
+l’affichage. Le graphe adapte l’échelle verticale à la fenêtre visible.
+
+Le panneau gauche regroupe l’ouverture, la grille et la cartographie.
+Ctrl+O ouvre les fichiers. L’onglet Cartographie réunit la carte, le
+spectre du point sélectionné et les actions d’identification.
 
 DÉMARRAGE DE LA VERSION PRÊTE À L'EMPLOI
 
-1. Extraire entièrement LecteurSpectro-ILM-Windows-v1.4.0.zip dans un
+1. Extraire entièrement LecteurSpectro-ILM-Windows-v1.4.2.zip dans un
    dossier accessible en écriture. Ne pas lancer l'EXE depuis l'archive.
 2. Ouvrir LecteurSpectro-Identification-ILM-Materiaux.exe.
    Le logo iLM est intégré. Windows avec .NET Framework 4.8 est nécessaire.
@@ -15,6 +27,33 @@ Le lecteur applique la correction horizontale indiquée par miroir_x dans
 la calibration de chaque voie, en combinaison avec Zigzag. Si le champ est
 absent ou faux, seule la direction du balayage intervient. Les positions
 des spectres manquants ne sont pas déduites de cette correction.
+
+LES TROIS MODES NIST
+
+Les trois modes utilisent la même base NIST ASD 5.12. Le mode choisi
+détermine les pics retenus et leur association aux raies de référence.
+
+• NIST 1.0.0 · fixe. La vérification recherche un maximum près de la raie
+  NIST, à ±0,06 nm. Le fond est estimé par la moyenne des intensités à
+  7 canaux de chaque côté du pic. Le contraste doit atteindre au moins
+  100 coups et 12 % du fond.
+
+• NIST 1.2.1 · adaptatif. Le logiciel corrige le fond par SNIP et estime
+  le bruit local. Il retient les pics dont la proéminence dépasse le
+  seuil adaptatif décrit plus bas. La fenêtre NIST reste de ±0,06 nm.
+
+• NIST 1.4 · ajustement. Le logiciel reprend les pics adaptatifs et
+  ajuste un profil gaussien ou Voigt pour estimer leur centre entre
+  deux canaux. Il écarte les mauvais ajustements et les fenêtres qui
+  touchent un canal saturé U16. Le classement combine plusieurs raies
+  et pénalise les écarts spectraux et les interférences. L’indice
+  expérimental sur 100 demande une validation sur des étalons.
+
+L’inspecteur donne les trois nombres de concordances sur le même
+spectre moyen. Le mode sélectionné détermine quelles raies apparaissent
+dans la liste. Une hausse du nombre de concordances peut inclure des
+interférences. Pour obtenir un nouveau classement des matériaux,
+sélectionner le mode dans la fenêtre principale et relancer l’analyse.
 
 IDENTIFICATION ET COMPARAISON
 

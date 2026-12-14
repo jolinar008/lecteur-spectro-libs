@@ -1619,6 +1619,13 @@ sealed class SpectrumPlot : Control
         if (ZoneMean != null && (Combined == null || Combined.Length > 0) &&
             (Combined == null || Array.Exists(Combined, trace => trace.Wavelengths == Wavelengths)))
             traces.Add(new SpectrumTrace { Data = ZoneMean, Wavelengths = Wavelengths, Color = Color.DarkOrange });
+        if (traces.Count == 0)
+        {
+            TextRenderer.DrawText(e.Graphics, "Le spectre du point sélectionné apparaîtra ici.",
+                Font, Rectangle.Inflate(ClientRectangle, -12, -12), ReaderTheme.Ink,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
+            return;
+        }
         foreach (SpectrumTrace trace in traces)
         {
             foreach (double value in trace.Data.Intensity)
@@ -1753,7 +1760,13 @@ sealed class SurfaceView : Control
     {
         base.OnPaint(e);
         float scale = ImageScale;
-        if (scale <= 0) return;
+        if (scale <= 0)
+        {
+            TextRenderer.DrawText(e.Graphics, "Ouvrez une acquisition, puis affichez la carte.",
+                Font, Rectangle.Inflate(ClientRectangle, -12, -12), ReaderTheme.Ink,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
+            return;
+        }
         e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
         e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
         e.Graphics.DrawImage(bitmap, new RectangleF(origin.X, origin.Y, bitmap.Width * scale, bitmap.Height * scale),
@@ -1794,6 +1807,25 @@ sealed class SurfaceView : Control
     }
 }
 
+static class ReaderTheme
+{
+    public static readonly Color Ink = Color.FromArgb(29, 42, 59);
+    public static readonly Color Canvas = Color.FromArgb(237, 242, 248);
+    public static readonly Color Accent = Color.FromArgb(23, 86, 159);
+    public static readonly Color Border = Color.FromArgb(205, 217, 231);
+
+    public static void Style(Button button, bool primary = false)
+    {
+        button.FlatStyle = FlatStyle.Flat;
+        button.FlatAppearance.BorderColor = primary ? Accent : Border;
+        button.FlatAppearance.MouseOverBackColor = primary ? Color.FromArgb(19, 69, 129) : Canvas;
+        button.BackColor = primary ? Accent : Color.White;
+        button.ForeColor = primary ? Color.White : Ink;
+        button.Padding = new Padding(8, 3, 8, 3);
+        button.MinimumSize = new Size(0, 34);
+    }
+}
+
 sealed class ReadableTabs : TabControl
 {
     public ReadableTabs()
@@ -1807,7 +1839,7 @@ sealed class ReadableTabs : TabControl
     {
         bool active = e.Index == SelectedIndex;
         Rectangle bounds = GetTabRect(e.Index);
-        using (var background = new SolidBrush(active ? Color.FromArgb(26, 58, 87) : Color.FromArgb(224, 232, 240)))
+        using (var background = new SolidBrush(active ? ReaderTheme.Accent : ReaderTheme.Canvas))
             e.Graphics.FillRectangle(background, bounds);
         TextRenderer.DrawText(e.Graphics, TabPages[e.Index].Text, Font, bounds,
             active ? Color.White : Color.FromArgb(20, 38, 57),
@@ -1820,19 +1852,21 @@ sealed class ReadableTabs : TabControl
 sealed class MapProgress : Panel
 {
     readonly Label caption = new Label { Dock = DockStyle.Top, Height = 31, TextAlign = ContentAlignment.MiddleLeft };
-    readonly ProgressBar bar = new ProgressBar { Dock = DockStyle.Top, Height = 17 };
+    readonly ProgressBar bar = new ProgressBar { Dock = DockStyle.Fill };
     readonly Timer timer = new Timer { Interval = 200 };
     readonly System.Diagnostics.Stopwatch watch = new System.Diagnostics.Stopwatch();
-    readonly Font heading = new Font("Segoe UI", 13, FontStyle.Bold);
+    readonly Font heading = new Font("Segoe UI", 10, FontStyle.Bold);
 
     public MapProgress()
     {
         Dock = DockStyle.Top;
-        Height = 59;
-        Padding = new Padding(12, 0, 12, 8);
+        Height = 34;
+        Padding = new Padding(8, 6, 8, 7);
         Visible = false;
         caption.Font = heading;
-        caption.ForeColor = Color.FromArgb(26, 58, 87);
+        caption.ForeColor = ReaderTheme.Ink;
+        caption.Dock = DockStyle.Left;
+        caption.Width = 275;
         Controls.Add(bar);
         Controls.Add(caption);
         timer.Tick += delegate { UpdateCaption("Calcul de la carte"); };
@@ -1997,7 +2031,7 @@ sealed class SpectroForm : Form
     string channelNotes;
     readonly NumericUpDown width = Number(1, int.MaxValue, 4000);
     readonly NumericUpDown mapHeight = Number(0, 64000000, 0);
-    readonly Label mapHeightLabel = new Label { Text = "Taille Y (0 = auto)", AutoSize = true, Margin = new Padding(6, 7, 0, 0) };
+    readonly Label mapHeightLabel = new Label { Text = "Nombre de lignes (0 = auto)", AutoSize = true, Margin = new Padding(6, 7, 0, 0) };
     readonly NumericUpDown x = Number(0, 3999, 0);
     readonly NumericUpDown y = Number(0, 3999, 0);
     readonly CheckBox zigzag = new CheckBox { Text = "Zigzag", AutoSize = true };
@@ -2013,7 +2047,7 @@ sealed class SpectroForm : Form
     readonly SpectrumPlot surfacePlot = new SpectrumPlot { Dock = DockStyle.Fill };
     readonly SurfaceView map = new SurfaceView { Dock = DockStyle.Fill };
     readonly TabControl views = new ReadableTabs { Dock = DockStyle.Fill };
-    readonly TabPage surface = new TabPage("Surface");
+    readonly TabPage surface = new TabPage("Cartographie");
     readonly MapProgress mapProgress = new MapProgress();
     readonly TabPage information = new TabPage("Informations");
     readonly TextBox infoText = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true,
@@ -2042,16 +2076,20 @@ sealed class SpectroForm : Form
 
     public SpectroForm(string initialFile)
     {
-        Text = "Lecteur de spectres v1.4.0";
-        ClientSize = new Size(1600, 1000);
+        Text = "Lecteur de spectres v1.4.2";
+        AutoScaleMode = AutoScaleMode.Dpi;
+        Font = new Font("Segoe UI", 10);
+        BackColor = ReaderTheme.Canvas;
+        ForeColor = ReaderTheme.Ink;
+        ClientSize = new Size(1300, 820);
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(620, 420);
-        var branding = new Panel { Dock = DockStyle.Top, Height = 80, BackColor = Color.White,
+        MinimumSize = new Size(820, 540);
+        var branding = new Panel { Dock = DockStyle.Top, Height = 69, BackColor = Color.White,
             Padding = new Padding(12, 4, 12, 4) };
         var brandFont = new Font("Segoe UI", 17, FontStyle.Bold);
-        var brandTitle = new Label { Dock = DockStyle.Fill, Text = "Lecteur de spectres v1.4.0",
+        var brandTitle = new Label { Dock = DockStyle.Fill, Text = "Lecteur Spectro LIBS  /  iLM",
             TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Font = brandFont,
-            ForeColor = Color.FromArgb(116, 35, 145) };
+            ForeColor = ReaderTheme.Ink };
         var logo = new PictureBox { Dock = DockStyle.Right, Width = 160,
             SizeMode = PictureBoxSizeMode.Zoom, AccessibleName = "Institut Lumière Matière" };
         using (var stream = typeof(SpectroForm).Assembly.GetManifestResourceStream("LecteurSpectro.LogoILM.png"))
@@ -2065,8 +2103,18 @@ sealed class SpectroForm : Form
             if (logo.Image != null) logo.Image.Dispose();
             brandFont.Dispose();
         };
-        var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(6) };
-        var open = new Button { Text = "Ouvrir…", AutoSize = true };
+        var toolbar = new FlowLayoutPanel {
+            Dock = DockStyle.Left, Width = 260, FlowDirection = FlowDirection.TopDown, WrapContents = false,
+            AutoScroll = true, BackColor = Color.White, Padding = new Padding(13, 9, 10, 12)
+        };
+        var sectionFont = new Font(Font, FontStyle.Bold);
+        toolbar.Disposed += delegate { sectionFont.Dispose(); };
+        Action<string> section = title => toolbar.Controls.Add(new Label {
+            Text = title, Font = sectionFont, ForeColor = ReaderTheme.Ink, AutoSize = true,
+            Margin = new Padding(3, 11, 0, 4)
+        });
+        section("Acquisition");
+        var open = new Button { Text = "Ouvrir des fichiers…", Width = 212 };
         open.Click += delegate {
             using (var dialog = new OpenFileDialog { Multiselect = true,
                 Filter = "Spectres DAT et SIF (*.dat;*.sif)|*.dat;*.sif|Avantes DAT (*.dat)|*.dat|Andor SIF (*.sif)|*.sif|Tous les fichiers (*.*)|*.*" })
@@ -2077,7 +2125,7 @@ sealed class SpectroForm : Form
         format.Items.AddRange(new[] { "U16 + horodatage", "Double (code Sylvain)" });
         format.SelectedIndex = 0;
         toolbar.Controls.Add(open);
-        var openFolder = new Button { Text = "Ouvrir les voies…", AutoSize = true };
+        var openFolder = new Button { Text = "Ouvrir un dossier de voies…", Width = 212 };
         openFolder.Click += delegate {
             using (var dialog = new FolderBrowserDialog { Description = "Choisissez le dossier parent des voies Avantes.",
                 ShowNewFolderButton = false })
@@ -2098,18 +2146,25 @@ sealed class SpectroForm : Form
             }
         };
         toolbar.Controls.Add(openFolder);
+        format.Width = 212;
+        format.AccessibleName = "Format DAT";
         toolbar.Controls.Add(format);
-        AddField(toolbar, "Taille X (points par ligne)", width);
+        section("Grille et point sélectionné");
+        AddField(toolbar, "Points par ligne", width);
         toolbar.Controls.Add(mapHeightLabel);
         toolbar.Controls.Add(mapHeight);
-        AddField(toolbar, "X", x);
-        AddField(toolbar, "Y", y);
+        var coordinates = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        AddField(coordinates, "X", x);
+        AddField(coordinates, "Y", y);
+        toolbar.Controls.Add(coordinates);
         toolbar.Controls.Add(zigzag);
         referenceDatabase.Items.AddRange(DatabaseNames);
         referenceDatabase.SelectedIndex = 2;
         mapMode.Items.AddRange(new[] { "RGB trois bandes", "Zones spectrales" });
         mapMode.SelectedIndex = 0;
         UpdateLegend();
+        section("Cartographie");
+        mapMode.Width = referenceDatabase.Width = 212;
         toolbar.Controls.Add(mapMode);
         toolbar.Controls.Add(referenceLabel);
         toolbar.Controls.Add(referenceDatabase);
@@ -2138,6 +2193,16 @@ sealed class SpectroForm : Form
         information.Controls.Add(infoText);
         information.Controls.Add(checkInfo);
         views.TabPages.Add(information);
+        views.SelectedTab = surface;
+        surface.BackColor = information.BackColor = spectrumView.BackColor = Color.White;
+        surfaceLayout.BackColor = spectrumLayout.BackColor = ReaderTheme.Canvas;
+        signatureDetails.BorderStyle = infoText.BorderStyle = BorderStyle.None;
+        status.BackColor = ReaderTheme.Ink;
+        status.ForeColor = Color.White;
+        status.Padding = new Padding(10, 0, 10, 0);
+        status.AutoEllipsis = true;
+        channelBar.BackColor = materialBar.BackColor = ReaderTheme.Canvas;
+        materialBar.Padding = new Padding(5, 4, 5, 5);
         views.SelectedIndexChanged += delegate { if (views.SelectedTab == information) RefreshInformation(); };
         checkInfo.Click += async delegate {
             if (path == null || sif != null) return;
@@ -2172,7 +2237,7 @@ sealed class SpectroForm : Form
             updating = false;
             RefreshSpectrum();
         };
-        var displayMap = new Button { Text = "Afficher la carte", AutoSize = true };
+        var displayMap = new Button { Text = "Afficher la carte", Width = 212 };
         displayMap.Click += async delegate {
             if (path == null) return;
             string input = path;
@@ -2261,6 +2326,7 @@ sealed class SpectroForm : Form
             }
         };
         toolbar.Controls.Add(displayMap);
+        toolbar.Controls.SetChildIndex(displayMap, toolbar.Controls.IndexOf(mapMode) + 1);
         var identify = new Button { Text = "Identifier les matériaux", AutoSize = true };
         identify.Click += delegate {
             if (path == null) { status.Text = "  Ouvrez un fichier DAT."; return; }
@@ -2289,7 +2355,7 @@ sealed class SpectroForm : Form
         };
         materialBar.Controls.AddRange(new Control[] { identify, inspect, saveStandard, validate, legacy });
         surface.Controls.Add(materialBar);
-        var export = new Button { Text = "Exporter la carte…", AutoSize = true };
+        var export = new Button { Text = "Exporter la carte…", Width = 212 };
         export.Click += async delegate {
             if (path == null) return;
             SifSpectra sifInput = sif;
@@ -2379,12 +2445,27 @@ sealed class SpectroForm : Form
             }
         };
         toolbar.Controls.Add(export);
-        Controls.Add(views);
-        Controls.Add(status);
-        Controls.Add(mapProgress);
-        Controls.Add(channelBar);
+        foreach (var button in new[] { openFolder, export, inspect, saveStandard, validate, checkInfo })
+            ReaderTheme.Style(button);
+        foreach (var button in new[] { open, displayMap, identify })
+            ReaderTheme.Style(button, true);
+        var workspace = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 10, 12, 8) };
+        workspace.Controls.Add(views);
+        workspace.Controls.Add(mapProgress);
+        workspace.Controls.Add(channelBar);
+        Controls.Add(workspace);
         Controls.Add(toolbar);
+        Controls.Add(status);
         Controls.Add(branding);
+        KeyPreview = true;
+        KeyDown += delegate(object sender, KeyEventArgs args) {
+            if (args.Control && args.KeyCode == Keys.O && open.Enabled)
+            {
+                open.PerformClick();
+                args.SuppressKeyPress = true;
+            }
+        };
+        open.AccessibleDescription = "Ouvre des spectres DAT ou SIF. Raccourci Ctrl+O.";
         width.ValueChanged += delegate { ClearMap(); RefreshSpectrum(); RefreshInformation(); };
         mapHeight.ValueChanged += delegate { ClearMap(); RefreshSpectrum(); RefreshInformation(); };
         x.ValueChanged += delegate { RefreshSpectrum(); };
@@ -2501,7 +2582,7 @@ sealed class SpectroForm : Form
         plot.Wavelengths = wavelengths;
         surfacePlot.Wavelengths = wavelengths;
         UpdateLegend();
-        Text = "Lecteur de spectres v1.4.0 — " + (next.Length == 1 ? Path.GetFileName(path) : next.Length + " voies");
+        Text = "Lecteur de spectres v1.4.2 — " + (next.Length == 1 ? Path.GetFileName(path) : next.Length + " voies");
         updating = true;
         try
         {
@@ -2558,7 +2639,7 @@ sealed class SpectroForm : Form
                 width.Value = columns;
         }
         finally { updating = false; }
-        Text = "Lecteur de spectres v1.4.0 — " + Path.GetFileName(path);
+        Text = "Lecteur de spectres v1.4.2 — " + Path.GetFileName(path);
         UpdateLegend();
         RefreshSpectrum();
         InvalidateInformation();

@@ -312,7 +312,121 @@ sealed class ProfileOverlay : Control
     public string DatabaseName;
     public string ReferenceElement;
     public bool ReferenceMatchesOnly;
-    public ProfileOverlay() { DoubleBuffered=true; ResizeRedraw=true; BackColor=Color.White; }
+    public event Action<int, double, string> PeakClicked;
+    double zoomStart = double.NaN, zoomEnd;
+    int selectedPeak = -1;
+    double[] selectedTrace;
+    Rectangle plotBounds;
+
+    public ProfileOverlay()
+    {
+        DoubleBuffered = true;
+        ResizeRedraw = true;
+        BackColor = Color.White;
+        TabStop = true;
+        AccessibleName = "Profil spectral. Molette pour zoomer ou dézoomer. Double-clic pour réinitialiser.";
+    }
+
+    double ViewStart { get { return double.IsNaN(zoomStart) ? Measured.Axis[0] : zoomStart; } }
+    double ViewEnd { get { return double.IsNaN(zoomStart) ? Measured.Axis.Last() : zoomEnd; } }
+
+    public void ResetZoom()
+    {
+        zoomStart = double.NaN;
+        Invalidate();
+    }
+
+    public void ClearPeak()
+    {
+        selectedPeak = -1;
+        selectedTrace = null;
+        Invalidate();
+    }
+
+    protected override void OnMouseEnter(EventArgs e)
+    {
+        base.OnMouseEnter(e);
+        if (!ContainsFocus) Focus();
+    }
+
+    protected override void OnMouseWheel(MouseEventArgs e)
+    {
+        base.OnMouseWheel(e);
+        if (Measured == null || !plotBounds.Contains(e.Location) || e.Delta == 0) return;
+        double full = Measured.Axis.Last() - Measured.Axis[0];
+        double span = ViewEnd - ViewStart;
+        double min = Math.Min(1, full);
+        double next = Math.Max(min, Math.Min(full, span * Math.Pow(1.5, -e.Delta / 120.0)));
+        if (next >= full) { ResetZoom(); return; }
+        double fraction = (e.X - plotBounds.Left) / (double)plotBounds.Width;
+        double anchor = ViewStart + span * fraction;
+        zoomStart = Math.Max(Measured.Axis[0], Math.Min(Measured.Axis.Last() - next, anchor - next * fraction));
+        zoomEnd = zoomStart + next;
+        Invalidate();
+    }
+
+    protected override void OnMouseDoubleClick(MouseEventArgs e)
+    {
+        base.OnMouseDoubleClick(e);
+        if (e.Button == MouseButtons.Left && plotBounds.Contains(e.Location)) ResetZoom();
+    }
+
+    protected override void OnMouseClick(MouseEventArgs e)
+    {
+        base.OnMouseClick(e);
+        if (Measured == null || e.Button != MouseButtons.Left || !plotBounds.Contains(e.Location)) return;
+        double radius = Math.Max(6, Font.Height * .65);
+        double best = radius * radius;
+        int closest = -1;
+        double[] chosen = null;
+        var mean = Corrected ?? Measured.Values;
+        foreach (var trace in new[] { mean, Corrected == null ? Pixel : null })
+        {
+            if (trace == null) continue;
+            double max = VisibleMaximum(trace);
+            for (int i = 1; i < trace.Length - 1; i++)
+            {
+                if (Measured.Axis[i] < ViewStart || Measured.Axis[i] > ViewEnd ||
+                    Measured.Segments[i-1] != Measured.Segments[i+1] ||
+                    !IsFinite(trace[i-1]) || !IsFinite(trace[i]) || !IsFinite(trace[i+1]) ||
+                    trace[i] <= 0 || trace[i] <= trace[i-1] || trace[i] < trace[i+1]) continue;
+                PointF peak = TracePoint(i, trace, max);
+                double dx = peak.X - e.X, dy = peak.Y - e.Y;
+                double distance = dx*dx + dy*dy;
+                if (distance > best) continue;
+                best = distance;
+                closest = i;
+                chosen = trace;
+            }
+        }
+        if (closest < 0) return;
+        selectedPeak = closest;
+        selectedTrace = chosen;
+        Invalidate();
+        if (PeakClicked != null)
+            PeakClicked(closest, chosen[closest], chosen == Pixel ? "Pixel" :
+                Corrected == null ? "Moyenne de zone" : "Moyenne corrigée SNIP");
+    }
+
+    double VisibleMaximum(double[] data)
+    {
+        double max = 0;
+        for (int i = 0; i < data.Length; i++)
+            if (Measured.Axis[i] >= ViewStart && Measured.Axis[i] <= ViewEnd && IsFinite(data[i]))
+                max = Math.Max(max, Math.Abs(data[i]));
+        return max > 0 ? max : 1;
+    }
+
+    float PlotX(double nm)
+    {
+        return plotBounds.Left + (float)((nm - ViewStart) / (ViewEnd - ViewStart)) * plotBounds.Width;
+    }
+
+    PointF TracePoint(int i, double[] data, double max)
+    {
+        return new PointF(PlotX(Measured.Axis[i]),
+            plotBounds.Bottom - (float)Math.Min(1, Math.Max(0, data[i] / max)) * plotBounds.Height);
+    }
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
@@ -321,6 +435,7 @@ sealed class ProfileOverlay : Control
         var r=Candidate==null ? null : ReferenceSpectra.Interpolate(Candidate.Axis,Candidate.Values,s.Axis);
         bool nist = r == null && !string.IsNullOrEmpty(ReferenceElement);
         var rect=new Rectangle(50,48,Width-80,Height-(nist ? 108 : 80));
+        plotBounds = rect;
         if(rect.Width<5 || rect.Height<5) return;
         e.Graphics.DrawRectangle(Pens.Gray,rect);
         e.Graphics.DrawString((Corrected != null ? "Moyenne corrigée SNIP (bleu)" : Pixel == null ? "Moyenne de la zone (bleu)" : "Moyenne de la zone (bleu) · Pixel sélectionné (vert)") +
@@ -332,12 +447,14 @@ sealed class ProfileOverlay : Control
         if (SelectedLines.Length > 0) reference += " · Raies NIST sélectionnées (violet)";
         e.Graphics.DrawString(reference + (nist ? " · Positions seules, sans échelle d’intensité" : " · Échelles normalisées séparément"),
             Font, Brushes.Black, 7, 23);
-        double span = s.Axis.Last() - s.Axis[0];
+        double span = ViewEnd - ViewStart;
         if (span <= 0) return;
         foreach(var label in new[]{0,1,2,3,4}) {
             double fraction=label/4.0;
-            e.Graphics.DrawString((s.Axis[0]+fraction*span).ToString("F1")+" nm",Font,Brushes.Black,
-                rect.Left+(float)fraction*rect.Width-22,rect.Bottom+(nist ? 32 : 4));
+            string tick = (ViewStart + fraction * span).ToString(span < 20 ? "F3" : "F1") + " nm";
+            float labelWidth = e.Graphics.MeasureString(tick, Font).Width;
+            float left = Math.Max(0, Math.Min(Width - labelWidth, rect.Left + (float)fraction * rect.Width - labelWidth / 2));
+            e.Graphics.DrawString(tick, Font, Brushes.Black, left, rect.Bottom + (nist ? 32 : 4));
         }
         if (nist)
         {
@@ -348,33 +465,41 @@ sealed class ProfileOverlay : Control
             e.Graphics.DrawLine(Pens.Gainsboro, rect.Left, bottom, rect.Right, bottom);
             foreach (var line in ReferenceLines)
             {
-                if (!IsFinite(line.Nm) || line.Nm < s.Axis[0] || line.Nm > s.Axis.Last()) continue;
-                float x = rect.Left + (float)((line.Nm - s.Axis[0]) / span) * rect.Width;
+                if (!IsFinite(line.Nm) || line.Nm < ViewStart || line.Nm > ViewEnd) continue;
+                float x = PlotX(line.Nm);
                 e.Graphics.DrawLine(Pens.DarkOrange, x, bottom, x, bottom-14);
             }
         }
-        DrawTrace(e.Graphics, rect, span, r, Pens.DarkOrange);
-        DrawTrace(e.Graphics, rect, span, Corrected ?? s.Values, Pens.RoyalBlue);
-        if (Corrected == null) DrawTrace(e.Graphics, rect, span, Pixel, Pens.SeaGreen);
+        var state = e.Graphics.Save();
+        e.Graphics.SetClip(Rectangle.Inflate(rect, 1, 1));
+        DrawTrace(e.Graphics, r, Pens.DarkOrange);
+        DrawTrace(e.Graphics, Corrected ?? s.Values, Pens.RoyalBlue);
+        if (Corrected == null) DrawTrace(e.Graphics, Pixel, Pens.SeaGreen);
+        e.Graphics.Restore(state);
+        if (selectedPeak >= 0 && s.Axis[selectedPeak] >= ViewStart && s.Axis[selectedPeak] <= ViewEnd)
+        {
+            var point = TracePoint(selectedPeak, selectedTrace, VisibleMaximum(selectedTrace));
+            e.Graphics.FillEllipse(Brushes.DarkViolet, point.X-4, point.Y-4, 8, 8);
+            e.Graphics.DrawEllipse(Pens.White, point.X-4, point.Y-4, 8, 8);
+        }
         using (var marker = new Pen(Color.DarkViolet) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dash })
             foreach (double nm in SelectedLines)
             {
-                float x = rect.Left + (float)((nm - s.Axis[0]) / span) * rect.Width;
+                if (nm < ViewStart || nm > ViewEnd) continue;
+                float x = PlotX(nm);
                 e.Graphics.DrawLine(marker, x, rect.Top, x, rect.Bottom+(nist ? 26 : 0));
             }
     }
 
-    void DrawTrace(Graphics graphics, Rectangle rect, double span, double[] data, Pen pen)
+    void DrawTrace(Graphics graphics, double[] data, Pen pen)
     {
         if (data == null) return;
-        double max = data.Where(IsFinite).Select(Math.Abs).DefaultIfEmpty(0).Max();
-        if (max == 0) return;
+        double max = VisibleMaximum(data);
         PointF? previous = null;
         for (int i = 0; i < data.Length; i++)
         {
             if (!IsFinite(data[i])) { previous = null; continue; }
-            var point = new PointF(rect.Left + (float)((Measured.Axis[i] - Measured.Axis[0]) / span) * rect.Width,
-                rect.Bottom - (float)Math.Max(0, data[i] / max) * rect.Height);
+            var point = TracePoint(i, data, max);
             if (previous.HasValue && Measured.Segments[i] == Measured.Segments[i - 1])
                 graphics.DrawLine(pen, previous.Value, point);
             previous = point;
@@ -397,7 +522,7 @@ sealed class MaterialInspector : Form
     List<Evidence.Finding> verified = new List<Evidence.Finding>();
     string verificationSummary;
     readonly MaterialZone zone;
-    readonly TabControl tabs=new TabControl { Dock=DockStyle.Fill };
+    readonly TabControl tabs=new ReadableTabs { Dock=DockStyle.Fill };
     readonly FlowLayoutPanel images=new FlowLayoutPanel { Dock=DockStyle.Fill, AutoScroll=true };
     readonly int columns,rows;
     readonly bool reverse;
@@ -408,7 +533,11 @@ sealed class MaterialInspector : Form
     {
         zone=data; columns=width; rows=height; reverse=zigzag; format=selected;
         Text="Identification · zone "+number+" · "+data.DatabaseName;
-        StartPosition=FormStartPosition.CenterParent; ClientSize=new Size(1040,640);
+        StartPosition=FormStartPosition.CenterParent; ClientSize=new Size(1130,680);
+        Font = new Font("Segoe UI", 10);
+        ForeColor = ReaderTheme.Ink;
+        BackColor = ReaderTheme.Canvas;
+        MinimumSize = new Size(780,520);
         var bar=new FlowLayoutPanel { Dock=DockStyle.Top,AutoSize=true };
         var find=new Button { Text="Vérifier avec NIST", AutoSize=true };
         bar.Controls.AddRange(new Control[] { new Label { Text="Candidat · "+data.DatabaseName, AutoSize=true }, candidates });
@@ -418,18 +547,59 @@ sealed class MaterialInspector : Form
         var corrected = new CheckBox { Text = "Afficher la moyenne corrigée", AutoSize = true };
         corrected.CheckedChanged += delegate {
             overlay.Corrected = corrected.Checked ? zone.CorrectedProfile.Corrected : null;
-            overlay.Invalidate();
         };
         bar.Controls.Add(corrected);
+        var resetZoom = new Button { Text = "Vue complète", AutoSize = true };
+        ReaderTheme.Style(resetZoom);
+        resetZoom.Click += delegate { overlay.ResetZoom(); };
+        var peakReadout = new Label { Dock = DockStyle.Top, Height = 30, Padding = new Padding(8, 6, 8, 0),
+            ForeColor = ReaderTheme.Ink, AutoEllipsis = true, Text = "Cliquez sur le sommet d’un pic. Molette pour zoomer ou dézoomer." };
+        bar.Controls.Add(resetZoom);
+        string peakHelp = peakReadout.Text;
+        EventHandler resetPeakReadout = delegate { peakReadout.Text = peakHelp; overlay.ClearPeak(); };
+        corrected.CheckedChanged += resetPeakReadout;
+        adaptive.SelectedIndexChanged += resetPeakReadout;
+        elements.TextChanged += resetPeakReadout;
+        overlay.PeakClicked += delegate(int index, double intensity, string trace) {
+            double nm = zone.Spectrum.Axis[index];
+            if (verificationSummary == null && !string.IsNullOrWhiteSpace(elements.Text)) ShowLines();
+            int matchIndex = -1;
+            double best = double.PositiveInfinity;
+            for (int i = 0; i < lines.Items.Count; i++)
+            {
+                var finding = (Evidence.Finding)lines.Items[i];
+                if (!finding.Detected) continue;
+                double measured = finding.Input.Wavelengths[finding.Pixel];
+                if (measured != nm) continue;
+                double delta = Math.Abs(finding.Line.Nm - (finding.Fit == null ? nm : finding.Fit.Center));
+                if (delta >= best) continue;
+                best = delta;
+                matchIndex = i;
+            }
+            lines.ClearSelected();
+            string matchText = "Aucune concordance dans la liste pour ce pic";
+            if (matchIndex >= 0)
+            {
+                lines.SetSelected(matchIndex, true);
+                lines.TopIndex = Math.Max(0, matchIndex - 2);
+                var finding = (Evidence.Finding)lines.Items[matchIndex];
+                matchText = string.Format("{0} · raie NIST {1:F4} nm", finding.Line.Element, finding.Line.Nm);
+            }
+            peakReadout.Text = string.Format("{0} · {1:F4} nm · {2:G6} coups · {3}", trace, nm, intensity, matchText);
+        };
         adaptive.SelectedIndexChanged += delegate {
             if (verificationSummary != null) ShowLines();
         };
         var verification = new FlowLayoutPanel { Dock=DockStyle.Top, AutoSize=true, Padding=new Padding(5,2,0,2) };
         verification.Controls.AddRange(new Control[] { new Label { Text="Élément à vérifier", AutoSize=true }, elements, find, detectedOnly, draw });
-        var profile=new TabPage("Profil et raies");
+        ReaderTheme.Style(find, true);
+        ReaderTheme.Style(draw);
+        bar.Padding = new Padding(8, 6, 8, 4);
+        var profile=new TabPage("Profil et raies") { BackColor = Color.White };
         profile.Controls.Add(lines);
         profile.Controls.Add(summary);
         profile.Controls.Add(verification);
+        profile.Controls.Add(peakReadout);
         profile.Controls.Add(overlay);
         var maps=new TabPage("Cartes de raies");
         maps.Controls.Add(images);
@@ -468,7 +638,8 @@ sealed class MaterialInspector : Form
         lines.SelectedIndexChanged+=delegate {
             var chosen = lines.SelectedItems.Cast<Evidence.Finding>().ToArray();
             draw.Enabled = chosen.Length > 0 && chosen.Length <= 6;
-            overlay.SelectedLines = chosen.Select(item => item.Line.Nm).ToArray();
+            overlay.SelectedLines = chosen.Select(item => item.Detected ?
+                item.Input.Wavelengths[item.Pixel] : item.Line.Nm).ToArray();
             overlay.Invalidate();
         };
         AcceptButton=find;

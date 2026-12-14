@@ -2,7 +2,7 @@
 
 ## Version de référence
 
-La version publiée est la [v1.4.0](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.4.0). Extraire le ZIP Windows complet, puis lancer l’exécutable avec .NET Framework 4.8. Les bases NIST ASD 5.12 et Aalto LASOLIBS sont incluses. Le [mode d’emploi](MODE-EMPLOI.txt) décrit les réglages et la compilation.
+La version publiée est la [v1.4.2](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.4.2). Extraire le ZIP Windows complet, puis lancer l’exécutable avec .NET Framework 4.8. Les bases NIST ASD 5.12 et Aalto LASOLIBS sont incluses. Le [mode d’emploi](MODE-EMPLOI.txt) décrit les réglages et la compilation.
 
 Ouvrir les mesures locales avec leur calibration `longueurs-onde-nm.json`. Vérifier le format, la largeur, les voies et Zigzag. Les mesures, calibrations personnelles et étalons restent locaux.
 
@@ -12,6 +12,7 @@ Ouvrir les mesures locales avec leur calibration `longueurs-onde-nm.json`. Véri
 - **v1.2** — Correction du fond SNIP par segment spectral et détection adaptative des pics à partir du bruit local.
 - **v1.2.1** — Application de `miroir_x` depuis la calibration de chaque voie, en combinaison avec Zigzag. Le projet suppose que les spectromètres partagent la même grille d’acquisition. Le recalage automatique entre voies est écarté.
 - **v1.4.0** — Ajustements gaussien et Voigt sur les pics détectés, estimation du centre et du R², exclusion des fenêtres touchant un canal saturé U16. Le classement NIST combine plusieurs raies, l’écart spectral, la qualité de l’ajustement et les interférences. Les modes 1.0.0 et 1.2.1 restent accessibles dans l’interface.
+- **v1.4.1 et v1.4.2** — Panneau latéral pour l’acquisition et la cartographie, zoom du profil, lecture des pics au clic et sélection des concordances dans l’inspecteur.
 - **Vérifications** — 29 contrôles reproduisent les résultats de la 1.2.1 en mode de comparaison, sur une et quatre voies. Les profils et l’exclusion d’un pic saturé ont aussi été testés sur des signaux simulés. L’indice sur 100 reste expérimental. Les candidats ambigus, dont le thorium dans certains essais, demandent une validation sur des matériaux connus. La validation graphique en usage réel reste à faire.
 
 ## Pistes pour les prochains travaux
