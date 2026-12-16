@@ -1,4 +1,4 @@
-﻿LECTEUR SPECTRO LIBS · iLM — v1.5.5 — 16 décembre 2026
+﻿LECTEUR SPECTRO LIBS · iLM — v1.6.1 — 16 décembre 2026
 
 ASSISTANT LOCAL
 
@@ -51,7 +51,7 @@ spectre du point sélectionné et les actions d’identification.
 
 DÉMARRAGE DE LA VERSION PRÊTE À L'EMPLOI
 
-1. Extraire entièrement LecteurSpectro-ILM-Windows-v1.5.5.zip dans un
+1. Conserver ensemble les fichiers de la version 1.6.1 dans un
    dossier accessible en écriture. Ne pas lancer l'EXE depuis l'archive.
 2. Ouvrir LecteurSpectro-Identification-ILM-Materiaux.exe.
    Le logo iLM est intégré. Windows avec .NET Framework 4.8 est nécessaire.
@@ -220,3 +220,44 @@ Le fichier SHA256SUMS.txt contient les empreintes des fichiers du paquet.
 
 Dépôt et mises à jour : https://github.com/jolinar008/lecteur-spectro-libs
 Releases : https://github.com/jolinar008/lecteur-spectro-libs/releases
+
+ANALYSE ALIAS HORS LIGNE
+
+Dans une zone analysée avec NIST ASD, ouvrez « ALIAS hors ligne » et cliquez sur
+« Comparer ALIAS et NIST ». Le tableau compare le coefficient de détection ALIAS
+(k det, de 0 à 1) au rang et à l’indice du mode NIST 1.4.3 ajusté. ALIAS affiche
+aussi le nombre de raies appariées sur le nombre attendu et jusqu’à cinq paires
+de longueurs d’onde théoriques et mesurées.
+
+Réglages initiaux : 9 000 K, 10^17 électrons/cm³ et 0,120 nm de résolution.
+La demi-résolution sert de tolérance d’appariement. Le 20 % de « Profil et
+raies » s’applique par élément à partir du maximum de contraste des pics
+appariés dans chaque méthode. Un changement de jauge demande un nouveau calcul.
+
+Cette adaptation de Noël et al. (2025, doi:10.1016/j.sab.2025.107255) utilise
+les raies NIST ASD I et II et les premières énergies d’ionisation locales
+(NIST-ASD-5.12/raies.txt et ionisation.txt). Elle calcule des émissivités
+relatives Saha–Boltzmann, fusionne les raies proches et compare leurs
+intensités aux pics ajustés. Elle reprend la détection du lecteur et omet
+la probabilité complémentaire fondée entre autres sur l’abondance crustale.
+Un coefficient supérieur à 0,5 donne une piste selon le seuil de l’article.
+Vérifiez les interférences et la concordance spatiale de plusieurs raies.
+
+
+SUPERPOSITION DU SPECTRE THÉORIQUE ALIAS
+
+1. Analysez une zone avec la base NIST ASD, puis ouvrez son inspection.
+2. Ouvrez l’onglet « ALIAS hors ligne ». Dans « Élément à superposer »,
+   choisissez le symbole voulu (par exemple Cu). Vous pouvez aussi cliquer
+   sur une ligne du tableau après « Comparer ALIAS et NIST ».
+3. Comparez les positions des pics de la moyenne mesurée de la zone (bleu)
+   aux pics du spectre théorique de l’élément choisi (orange).
+4. Ajustez si besoin la température, la densité ou la résolution. La courbe
+   orange se recalcule sans connexion Internet.
+
+La courbe orange somme des profils gaussiens centrés sur les raies calculables
+dans les bandes mesurées. La résolution réglée donne leur largeur à mi-hauteur.
+La jauge de hauteur filtre le classement, la courbe orange conserve les raies
+théoriques même en l’absence de pic mesuré. Les courbes sont normalisées chacune
+sur son maximum visible. Utilisez la molette pour zoomer et « Vue complète »
+pour rétablir l’affichage. Les hauteurs ne donnent pas les teneurs.

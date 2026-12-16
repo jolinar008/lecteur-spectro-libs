@@ -219,11 +219,11 @@ sealed partial class Evidence
         }).ToArray();
     }
 
-    internal static NistSignatures.Candidate[] RankCandidates(IEnumerable<Finding> retained)
+    internal static NistSignatures.Candidate[] RankCandidates(IEnumerable<Finding> retained, int limit = 6)
     {
         return retained.GroupBy(f => f.Line.Element).Where(g => g.Count() >= 3)
             .Select(g => new NistSignatures.Candidate { Element = g.Key, Peaks = g.Count(), Score = Confidence(g) })
-            .OrderByDescending(c => c.Score).ThenBy(c => c.Element, StringComparer.Ordinal).Take(6).ToArray();
+            .OrderByDescending(c => c.Score).ThenBy(c => c.Element, StringComparer.Ordinal).Take(limit).ToArray();
     }
 
     public string Rank(MaterialZone zone)

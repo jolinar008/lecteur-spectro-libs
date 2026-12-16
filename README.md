@@ -6,6 +6,8 @@ La version 1.4.2 ajoute la navigation dans le profil spectral. Cliquez sur un so
 
 La v1.5.5 fixe le seuil NIST initial à **20 %** du pic concordant le plus fort de chaque élément. Le réglage de 0 à 100 % agit sur le classement NIST et sur le rapport de l’assistant local. Le bouton **Tout afficher** ramène le seuil à 0 %.
 
+La v1.6.1 ajoute la comparaison ALIAS/NIST hors ligne et la superposition du spectre théorique. Dans l’onglet **ALIAS hors ligne**, choisissez **Élément à superposer** ou cliquez sur sa ligne dans le tableau. La moyenne mesurée apparaît en bleu, la simulation en orange. Le [mode d’emploi](MODE-EMPLOI.txt) détaille les réglages et le zoom.
+
 L’assistant fonctionne sur CPU et hors ligne dans un processus auxiliaire. Pour l’utiliser, extraire le **ZIP de release complet** et conserver le dossier `IA` à côté de l’exécutable. Ce dossier contient le moteur natif et le modèle.
 
 ## Reprendre le projet
@@ -14,7 +16,7 @@ La [fiche de reprise](REPRISE-AU-BUREAU.md) rassemble les nouveautés, les essai
 
 ## Télécharger
 
-**Version prête à l'emploi : [release v1.5.5](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.5.5)** — [ZIP Windows complet avec NIST, Aalto et le modèle IA (~508 Mo)](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.5.5/LecteurSpectro-ILM-Windows-v1.5.5.zip). Extraire le ZIP entièrement, puis lancer l'EXE. Le fichier `MODE-EMPLOI.txt` accompagne le programme.
+**Version prête à l'emploi : [release v1.6.1](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.6.1)** — [ZIP Windows complet avec NIST, Aalto et le modèle IA (~508 Mo)](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.6.1/LecteurSpectro-ILM-Windows-v1.6.1.zip). Extraire le ZIP entièrement, puis lancer l'EXE. Le fichier `MODE-EMPLOI.txt` accompagne le programme.
 
 | Contenu | Téléchargement |
 | --- | --- |

@@ -307,6 +307,8 @@ sealed class ProfileOverlay : Control
 {
     public JointSpectrum Measured;
     public double[] Corrected;
+    public JointSpectrum Theoretical;
+    public string TheoreticalLegend;
     public double[] Pixel;
     public ReferenceSpectra.Hit Candidate;
     public Evidence.Line[] ReferenceLines = new Evidence.Line[0];
@@ -446,6 +448,7 @@ sealed class ProfileOverlay : Control
         string reference = r != null ? DatabaseName + " · " + Candidate.Name + " (orange)" :
             nist ? DatabaseName + " · positions de " + ReferenceElement + " (orange) · " + ReferenceLines.Length +
                 (ReferenceMatchesOnly ? " raie(s) concordante(s)" : " raie(s), toutes") : "Aucun profil de référence affiché";
+        if (TheoreticalLegend != null) reference = TheoreticalLegend;
         if (SelectedLines.Length > 0) reference += " · Raies NIST sélectionnées (violet)";
         e.Graphics.DrawString(reference + (nist ? " · Positions seules, sans échelle d’intensité" : " · Échelles normalisées séparément"),
             Font, Brushes.Black, 7, 23);
@@ -477,6 +480,7 @@ sealed class ProfileOverlay : Control
         DrawTrace(e.Graphics, r, Pens.DarkOrange);
         DrawTrace(e.Graphics, Corrected ?? s.Values, Pens.RoyalBlue);
         if (Corrected == null) DrawTrace(e.Graphics, Pixel, Pens.SeaGreen);
+        DrawTheoretical(e.Graphics);
         e.Graphics.Restore(state);
         if (selectedPeak >= 0 && s.Axis[selectedPeak] >= ViewStart && s.Axis[selectedPeak] <= ViewEnd)
         {
@@ -491,6 +495,37 @@ sealed class ProfileOverlay : Control
                 float x = PlotX(nm);
                 e.Graphics.DrawLine(marker, x, rect.Top, x, rect.Bottom+(nist ? 26 : 0));
             }
+    }
+
+    void DrawTheoretical(Graphics graphics)
+    {
+        var model = Theoretical;
+        if (model == null) return;
+        int first = Array.BinarySearch(model.Axis, ViewStart);
+        int last = Array.BinarySearch(model.Axis, ViewEnd);
+        first = first < 0 ? ~first : first;
+        last = last < 0 ? ~last - 1 : last;
+        double max = 0;
+        for (int i = first; i <= last; i++) max = Math.Max(max, model.Values[i]);
+        if (max <= 0) return;
+
+        first = Math.Max(0, first - 1);
+        last = Math.Min(model.Axis.Length - 1, last + 1);
+        var points = new List<PointF>();
+        using (var pen = new Pen(Color.DarkOrange, 1.5f))
+        {
+            for (int i = first; i <= last; i++)
+            {
+                if (points.Count > 0 && model.Segments[i] != model.Segments[i - 1])
+                {
+                    if (points.Count > 1) graphics.DrawLines(pen, points.ToArray());
+                    points.Clear();
+                }
+                points.Add(new PointF(PlotX(model.Axis[i]),
+                    plotBounds.Bottom - (float)Math.Min(1, model.Values[i] / max) * plotBounds.Height));
+            }
+            if (points.Count > 1) graphics.DrawLines(pen, points.ToArray());
+        }
     }
 
     void DrawTrace(Graphics graphics, double[] data, Pen pen)
@@ -634,6 +669,12 @@ sealed class MaterialInspector : Form
         mapStatus.Text="Vérifiez un élément dans l’onglet Profil et raies, puis sélectionnez les raies à cartographier.";
         tabs.TabPages.Add(profile); tabs.TabPages.Add(maps);
         AddLocalAssistant(elements);
+        if (data.UsesNist && data.Evidence != null)
+        {
+            var alias = new AliasInspector(data, () => MinimumPeakPercent, () => elements.Text.Trim());
+            tabs.TabPages.Add(alias);
+            peakThreshold.ValueChanged += delegate { alias.InvalidateResult(); };
+        }
         Controls.Add(tabs); Controls.Add(bar);
         overlay.Measured=data.Spectrum;
         overlay.Pixel=pixel;
