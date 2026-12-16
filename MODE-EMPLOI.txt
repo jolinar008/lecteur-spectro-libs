@@ -1,4 +1,41 @@
-LECTEUR SPECTRO LIBS · iLM — v1.4.2 — 14 décembre 2026
+﻿LECTEUR SPECTRO LIBS · iLM — v1.5.5 — 16 décembre 2026
+
+ASSISTANT LOCAL
+
+Dans « Candidats et cartes de raies… », ouvrir « Assistant local » puis
+« Analyser la zone ». Le bouton examine les raies du classement ajusté
+1.4.3. L’écran classe les éléments par indice de concordance, regroupe les
+attributions possibles pour un même pic et propose deux raies précises
+par candidat lorsque les fenêtres de cartographie sont distinctes.
+Les valeurs viennent du calcul NIST. Le modèle propose une vérification
+complémentaire. Le rapport reste accessible si le modèle est indisponible.
+L’assistant ne produit pas de mesure de concentration.
+
+L’édition IA nécessite Windows x64 et .NET Framework 4.8. Extraire
+l’archive complète et conserver le dossier IA à côté de l’exécutable.
+Le modèle Qwen2.5 0.5B Instruct GGUF se charge sur CPU à la demande.
+Le lecteur utilise le même EXE en mode auxiliaire pour l’inférence CPU
+hors ligne. Si le moteur s’arrête, le lecteur affiche son code de sortie
+et garde le relevé NIST à l’écran. Les licences sont dans le dossier IA.
+
+JAUGE DE HAUTEUR DES PICS
+
+Dans « Profil et raies », lancer « Vérifier avec NIST », puis régler
+« Hauteur min. » à droite du graphique. Au démarrage, le seuil est réglé
+à 20 %. Il est réglable de 0 à 100 %. Le seuil s’exprime en pourcentage
+du plus fort contraste mesuré parmi les pics concordants de l’élément
+et du mode choisis. Le logiciel indique aussi son équivalent en coups.
+Par exemple, 20 % avec un maximum de 500 coups conserve les pics dont
+le contraste atteint 100 coups. Le seuil recalcule les candidats NIST,
+les comptes de concordances et les repères affichés. L’assistant local
+analyse les pics retenus du mode ajusté avec le même seuil. Cliquer sur
+« Analyser la zone » pour recréer le rapport après un changement.
+Le pourcentage s’applique séparément à chaque élément. Fermer
+l’inspecteur répercute le réglage sur le classement de la carte. Le champ
+« Hauteur min. NIST (%) » permet aussi de régler ce seuil avant de
+relancer l’identification. « Tout afficher » remet le filtre à zéro.
+Les positions attendues restent accessibles en décochant « Pics
+concordants uniquement ».
 
 INTERFACE
 
@@ -14,7 +51,7 @@ spectre du point sélectionné et les actions d’identification.
 
 DÉMARRAGE DE LA VERSION PRÊTE À L'EMPLOI
 
-1. Extraire entièrement LecteurSpectro-ILM-Windows-v1.4.2.zip dans un
+1. Extraire entièrement LecteurSpectro-ILM-Windows-v1.5.5.zip dans un
    dossier accessible en écriture. Ne pas lancer l'EXE depuis l'archive.
 2. Ouvrir LecteurSpectro-Identification-ILM-Materiaux.exe.
    Le logo iLM est intégré. Windows avec .NET Framework 4.8 est nécessaire.
@@ -42,7 +79,7 @@ détermine les pics retenus et leur association aux raies de référence.
   le bruit local. Il retient les pics dont la proéminence dépasse le
   seuil adaptatif décrit plus bas. La fenêtre NIST reste de ±0,06 nm.
 
-• NIST 1.4 · ajustement. Le logiciel reprend les pics adaptatifs et
+• NIST 1.4.3 · ajustement. Le logiciel reprend les pics adaptatifs et
   ajuste un profil gaussien ou Voigt pour estimer leur centre entre
   deux canaux. Il écarte les mauvais ajustements et les fenêtres qui
   touchent un canal saturé U16. Le classement combine plusieurs raies
@@ -57,7 +94,7 @@ sélectionner le mode dans la fenêtre principale et relancer l’analyse.
 
 IDENTIFICATION ET COMPARAISON
 
-Choisir la base NIST et le mode « NIST 1.4 · ajustement », puis lancer
+Choisir la base NIST et le mode « NIST 1.4.3 · ajustement », puis lancer
 « Identifier les matériaux ». Pour comparer les classements, choisir
 « NIST 1.2.1 · adaptatif » ou « NIST 1.0.0 · fixe » et relancer.
 Les autres bases gardent leur classement expérimental. Le mode choisi
@@ -69,7 +106,7 @@ sans modifier la segmentation ni le classement principal. La moyenne
 corrigée peut être affichée à la place du signal brut. Les cartes de
 raies utilisent le canal mesuré et le contraste à +/- 7 canaux.
 
-ALGORITHME 1.4 ET LIMITES
+ALGORITHME 1.4.3 ET LIMITES
 
 Le détecteur 1.2.1 fournit les pics initiaux. Sur neuf canaux corrigés
 par pic, le logiciel ajuste une gaussienne et un Voigt par moindres
@@ -81,16 +118,23 @@ Tout pic dont la fenêtre touche ce canal est exclu du calcul 1.4.
 Cette règle prudente peut éliminer une raie présente dans d’autres tirs.
 Les formats Double et SIF ne font pas l’objet de ce contrôle.
 
-Chaque pic retient par élément la raie la plus proche à +/- 0,06 nm.
-Une référence ne compte qu’une fois par élément. Trois concordances
-distinctes sont nécessaires pour entrer dans le classement.
-Poids = R² × exp(-0,5 × (écart en nm / 0,03)²) / racine(1 + A).
-A compte les autres éléments présents dans la fenêtre. L’indice est la
-somme des six meilleurs poids multipliée par 100/6. Les places vides
-comptent zéro. Sous 40, la carte indique « Indéterminé ». Si le premier
-score dépasse le second de 25 % ou moins, le classement est ambigu.
-Ces seuils sont expérimentaux. L’indice ne donne ni probabilité de
-présence ni concentration. Vérifier les résultats sur des étalons.
+Pour chaque pic, le lecteur retient par élément la meilleure concordance
+à ±0,06 nm. Le poids combine le R², la proéminence mesurée, l’écart en
+longueur d’onde, la force relative de la raie de référence et la concurrence
+des autres éléments. Les intensités de référence sont comparées pour un
+même élément, degré d’ionisation et segment. Elles servent de repères
+relatifs. Un poids de repli permet d’utiliser les références sans intensité.
+
+Le score baisse lorsque les raies les plus fortes d’un groupe couvert
+sont peu représentées. Une référence ne compte qu’une fois par élément.
+L’indice sur 100 repose sur la moyenne géométrique des trois meilleurs
+poids. Trois raies distinctes sont nécessaires pour entrer au classement.
+Sous 40, la carte indique « Indéterminé ». Si le premier score dépasse
+le second de 25 % ou moins, le classement est ambigu.
+
+Les indices de la 1.4.2 et de la 1.4.3 suivent des formules différentes.
+Comparer l’ordre des candidats et leurs raies. Vérifier les résultats sur
+des étalons avant d’interpréter un indice comme preuve de présence.
 
 DÉTECTION INITIALE
 

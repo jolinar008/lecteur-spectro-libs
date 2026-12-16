@@ -19,8 +19,9 @@ sealed class MaterialZone
     public string DatabaseName;
     public bool UsesNist;
     public Evidence Evidence;
-    public static readonly string[] Modes = { "NIST 1.4 · ajustement", "NIST 1.2.1 · adaptatif", "NIST 1.0.0 · fixe" };
+    public static readonly string[] Modes = { "NIST 1.4.3 · ajustement", "NIST 1.2.1 · adaptatif", "NIST 1.0.0 · fixe" };
     public int Mode;
+    public int MinimumPeakPercent;
     public bool Adaptive { get { return Mode != 2; } }
     public bool[] Saturation;
     public int RejectedSaturated;
@@ -29,15 +30,16 @@ sealed class MaterialZone
         get { return Saturation == null ? "Saturation non évaluée (hors U16)" :
             string.Format("U16 · {0} canaux saturés · {1} pics exclus", Saturation.Count(v => v), RejectedSaturated); }
     }
+    readonly object profileLock = new object();
     List<Evidence.Finding> fitted;
     public List<Evidence.Finding> Fitted
     {
-        get { return fitted ?? (fitted = Evidence.FitLines(this)); }
+        get { lock (profileLock) return fitted ?? (fitted = Evidence.FitLines(this)); }
     }
     PeakAnalysis analysis;
     public PeakAnalysis CorrectedProfile
     {
-        get { return analysis ?? (analysis = new PeakAnalysis(Spectrum.Values, Spectrum.Segments)); }
+        get { lock (profileLock) return analysis ?? (analysis = new PeakAnalysis(Spectrum.Values, Spectrum.Segments)); }
     }
     public PeakAnalysis Analysis { get { return Adaptive ? CorrectedProfile : null; } }
 
@@ -75,11 +77,13 @@ sealed class MaterialZone
 
 sealed partial class Evidence
 {
+    public const int DefaultMinimumPeakPercent = 20;
     public sealed class Line
     {
         public string Element;
         public double Nm;
-        public double Intensity;
+        public double Intensity, ReferenceIntensity;
+        public int Ion;
     }
     public sealed class Finding
     {
@@ -89,10 +93,7 @@ sealed partial class Evidence
         public double Contrast;
         public bool Detected;
         public FittedPeak Fit;
-        public double Weight
-        {
-            get { return Fit.Quality * Math.Exp(-.5 * Math.Pow((Fit.Center-Line.Nm)/.03,2)) / Math.Sqrt(1+Alternatives); }
-        }
+        public double Weight;
         public override string ToString()
         {
             if (Fit != null)
@@ -119,7 +120,8 @@ sealed partial class Evidence
     public Evidence(string file, bool air)
     {
         lines = NistCatalog.Get(file, air).Entries.Select(row => new Line {
-            Nm = row.Nm, Element = row.Element, Intensity = row.Intensity }).OrderBy(l => l.Nm).ToArray();
+            Nm = row.Nm, Element = row.Element, Intensity = row.Intensity,
+            ReferenceIntensity = row.ReferenceIntensity, Ion = row.Ion }).OrderBy(l => l.Nm).ToArray();
         axis = lines.Select(l => l.Nm).ToArray();
         byElement = lines.GroupBy(line => line.Element).ToDictionary(group => group.Key, group => {
             var selected = group.ToArray();
@@ -514,13 +516,25 @@ sealed class MaterialInspector : Form
     readonly ComboBox elements=new ComboBox { Width=80 };
     readonly ListBox lines=new ListBox { Dock=DockStyle.Fill, SelectionMode=SelectionMode.MultiExtended };
     readonly Label summary=new Label { Dock=DockStyle.Top, Height=74, Padding=new Padding(8,5,4,0) };
-    readonly ProfileOverlay overlay=new ProfileOverlay { Dock=DockStyle.Top, Height=230 };
-    readonly ComboBox adaptive = new ComboBox { Width=195, DropDownStyle=ComboBoxStyle.DropDownList };
+    readonly ProfileOverlay overlay = new ProfileOverlay { Dock = DockStyle.Fill };
+    readonly TrackBar peakThreshold = new TrackBar {
+        Dock = DockStyle.Fill, Orientation = Orientation.Vertical, Minimum = 0, Maximum = 100,
+        TickFrequency = 25, SmallChange = 1, LargeChange = 10, Enabled = false,
+        AccessibleName = "Hauteur minimale, pourcentage du pic concordant le plus fort"
+    };
+    readonly Label peakThresholdLabel = new Label { Dock = DockStyle.Top, Height = 50,
+        Text = "Hauteur min.\r\n0 %", TextAlign = ContentAlignment.MiddleCenter };
+    readonly ComboBox adaptive = new ComboBox { Width=205, DropDownStyle=ComboBoxStyle.DropDownList };
     readonly CheckBox detectedOnly=new CheckBox { Text="Pics concordants uniquement", AutoSize=true, Checked=true };
     readonly Button draw=new Button { Text="Cartographier la sélection", AutoSize=true, Enabled=false };
     readonly Label mapStatus=new Label { Dock=DockStyle.Top, Height=44, Padding=new Padding(8,5,4,0) };
     List<Evidence.Finding> verified = new List<Evidence.Finding>();
-    string verificationSummary;
+    string verificationSummary, verifiedElement;
+    int verificationGaps;
+    List<Evidence.Finding> fixedFindings, adaptiveFindings, fittedFindings;
+    NistSignatures.Candidate[] shownCandidates;
+    bool updatingCandidates;
+    public int MinimumPeakPercent { get { return peakThreshold.Value; } }
     readonly MaterialZone zone;
     readonly TabControl tabs=new ReadableTabs { Dock=DockStyle.Fill };
     readonly FlowLayoutPanel images=new FlowLayoutPanel { Dock=DockStyle.Fill, AutoScroll=true };
@@ -529,8 +543,9 @@ sealed class MaterialInspector : Form
     readonly SpectrumFormat format;
 
     public MaterialInspector(MaterialZone data,int number,int width,int height,bool zigzag,SpectrumFormat selected,
-        double[] pixel = null)
+        double[] pixel = null, int minimumPeakPercent = Evidence.DefaultMinimumPeakPercent)
     {
+        peakThreshold.Value = minimumPeakPercent;
         zone=data; columns=width; rows=height; reverse=zigzag; format=selected;
         Text="Identification · zone "+number+" · "+data.DatabaseName;
         StartPosition=FormStartPosition.CenterParent; ClientSize=new Size(1130,680);
@@ -589,6 +604,7 @@ sealed class MaterialInspector : Form
         };
         adaptive.SelectedIndexChanged += delegate {
             if (verificationSummary != null) ShowLines();
+            RefreshRankedCandidates();
         };
         var verification = new FlowLayoutPanel { Dock=DockStyle.Top, AutoSize=true, Padding=new Padding(5,2,0,2) };
         verification.Controls.AddRange(new Control[] { new Label { Text="Élément à vérifier", AutoSize=true }, elements, find, detectedOnly, draw });
@@ -600,27 +616,40 @@ sealed class MaterialInspector : Form
         profile.Controls.Add(summary);
         profile.Controls.Add(verification);
         profile.Controls.Add(peakReadout);
-        profile.Controls.Add(overlay);
+        var graph = new Panel { Dock = DockStyle.Top, Height = 230, BackColor = Color.White };
+        var gauge = new Panel { Dock = DockStyle.Right, Width = 108, Padding = new Padding(3), BackColor = ReaderTheme.Canvas };
+        var resetThreshold = new Button { Dock = DockStyle.Bottom, Text = "Tout afficher", AutoSize = true };
+        ReaderTheme.Style(resetThreshold);
+        resetThreshold.Click += delegate { peakThreshold.Value = 0; };
+        peakThreshold.ValueChanged += delegate { UpdateLineList(); RefreshRankedCandidates(); };
+        gauge.Controls.Add(peakThreshold);
+        gauge.Controls.Add(resetThreshold);
+        gauge.Controls.Add(peakThresholdLabel);
+        graph.Controls.Add(overlay);
+        graph.Controls.Add(gauge);
+        profile.Controls.Add(graph);
         var maps=new TabPage("Cartes de raies");
         maps.Controls.Add(images);
         maps.Controls.Add(mapStatus);
         mapStatus.Text="Vérifiez un élément dans l’onglet Profil et raies, puis sélectionnez les raies à cartographier.";
         tabs.TabPages.Add(profile); tabs.TabPages.Add(maps);
+        AddLocalAssistant(elements);
         Controls.Add(tabs); Controls.Add(bar);
         overlay.Measured=data.Spectrum;
         overlay.Pixel=pixel;
         overlay.DatabaseName=data.DatabaseName;
+        shownCandidates = data.NistCandidates;
         if (data.UsesNist)
-            foreach (var candidate in data.NistCandidates)
+            foreach (var candidate in shownCandidates)
                 candidates.Items.Add(string.Format("{0} · {1} pics · score {2:F2}", candidate.Element, candidate.Peaks, candidate.Score));
         else
             foreach(var h in data.Hits) candidates.Items.Add(h.Name+" · similarité "+h.Score.ToString("F3"));
         candidates.Enabled=candidates.Items.Count>0;
         candidates.SelectedIndexChanged+=delegate {
-            if(candidates.SelectedIndex<0) return;
+            if (updatingCandidates || candidates.SelectedIndex < 0) return;
             if (data.UsesNist)
             {
-                string element = data.NistCandidates[candidates.SelectedIndex].Element;
+                string element = shownCandidates[candidates.SelectedIndex].Element;
                 elements.Items.Clear();
                 FillElements(new[] { element });
                 elements.SelectedIndex = 0;
@@ -688,6 +717,67 @@ sealed class MaterialInspector : Form
             if(pic.Image!=null) pic.Image.Dispose();
         while(images.Controls.Count>0) images.Controls[0].Dispose();
     }
+    void AddLocalAssistant(ComboBox elements)
+    {
+        var page = new TabPage("Assistant local") { BackColor = Color.White };
+        var controls = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(6) };
+        var analyze = new Button { Text = "Analyser la zone", AutoSize = true, Enabled = zone.Evidence != null };
+        var cancel = new Button { Text = "Annuler", AutoSize = true, Enabled = false };
+        var output = new TextBox { Multiline = true, ReadOnly = true, Dock = DockStyle.Fill,
+            ScrollBars = ScrollBars.Vertical, BackColor = Color.White,
+            Text = zone.Evidence == null ? "La base NIST est nécessaire pour analyser la zone." :
+                "Consultez les éléments les mieux soutenus, les pics ambigus et les raies à comparer sur les cartes." };
+        ReaderTheme.Style(analyze, true);
+        ReaderTheme.Style(cancel);
+        controls.Controls.AddRange(new Control[] { analyze, cancel });
+        page.Controls.Add(output);
+        page.Controls.Add(controls);
+        tabs.TabPages.Add(page);
+
+        System.Threading.CancellationTokenSource active = null;
+        cancel.Click += delegate { if (active != null) active.Cancel(); };
+        FormClosed += delegate { if (active != null) active.Cancel(); };
+        peakThreshold.ValueChanged += delegate {
+            if (active != null) active.Cancel();
+            output.Text = "Seuil modifié. Relancez l’analyse pour obtenir le rapport filtré.";
+        };
+        analyze.Click += async delegate {
+            active = new System.Threading.CancellationTokenSource();
+            var token = active.Token;
+            string selected = elements.Text.Trim();
+            int percent = MinimumPeakPercent;
+            analyze.Enabled = false;
+            cancel.Enabled = true;
+            output.Text = "Analyse locale en cours…";
+            string facts = "";
+            try
+            {
+                facts = await Task.Run(() => AssistantLocal.EvidenceText(zone, selected, percent), token);
+                token.ThrowIfCancellationRequested();
+                if (IsDisposed) return;
+                output.Text = facts;
+                if (Evidence.KeepPeaks(zone.Fitted, percent).Length == 0) return;
+                string suggestion = await Task.Run(() => AssistantLocal.Analyze(facts, token), token);
+                if (!IsDisposed && !token.IsCancellationRequested) output.AppendText("\r\n\r\nVérification complémentaire proposée par le modèle\r\n" + suggestion);
+            }
+            catch (OperationCanceledException)
+            {
+                if (!IsDisposed && facts.Length == 0 && percent == MinimumPeakPercent) output.Text = "Analyse annulée.";
+            }
+            catch (Exception error)
+            {
+                if (!IsDisposed && !token.IsCancellationRequested) output.Text = facts.Length == 0 ? "Analyse indisponible. " + error.Message :
+                    facts + "\r\n\r\nSuggestion du modèle indisponible. " + error.Message;
+            }
+            finally
+            {
+                active.Dispose();
+                active = null;
+                if (!IsDisposed) { analyze.Enabled = true; cancel.Enabled = false; }
+            }
+        };
+    }
+
     void ShowLines()
     {
         ResetVerification();
@@ -711,14 +801,16 @@ sealed class MaterialInspector : Form
             .Where(f => !matched.Contains(f.Line.Nm));
         verified = adaptive.SelectedIndex == 0 ? fitted.Concat(missing).ToList() :
             adaptive.SelectedIndex == 1 ? modern : classic;
-        verificationSummary = string.Format("{0} · Pics concordants · 1.0.0 : {1} · 1.2.1 : {2} · 1.4 : {3} · Indice 1.4 : {4:F1}/100\r\n{5}",
-            element, classic.Count(item => item.Detected), modern.Count(item => item.Detected),
-            fitted.Count, Evidence.Confidence(fitted), zone.SaturationReport);
-        if (gap.Count > 0) verificationSummary += string.Format(" {0} raie(s) hors bandes mesurées.", gap.Count);
+        verifiedElement = element;
+        verificationGaps = gap.Count;
+        fixedFindings = classic;
+        adaptiveFindings = modern;
+        fittedFindings = fitted;
+        verificationSummary = "";
         UpdateLineList();
         if (lines.Items.Count > 0)
         {
-            if (verified[0].Detected) lines.SetSelected(0, true);
+            if (((Evidence.Finding)lines.Items[0]).Detected) lines.SetSelected(0, true);
             lines.Focus();
         }
     }
@@ -734,19 +826,71 @@ sealed class MaterialInspector : Form
 
     void ResetVerification()
     {
-        verified.Clear();
+        verified = new List<Evidence.Finding>();
+        verifiedElement = null;
         verificationSummary = null;
         UpdateLineList();
+    }
+
+    void RefreshRankedCandidates()
+    {
+        if (!zone.UsesNist || zone.Evidence == null) return;
+        try
+        {
+            NistSignatures.Candidate[] ranked;
+            if (adaptive.SelectedIndex == 0)
+                ranked = Evidence.RankCandidates(Evidence.KeepPeaks(zone.Fitted, MinimumPeakPercent));
+            else
+            {
+                string file = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NIST-ASD-5.12", "raies.txt");
+                var reference = NistSignatures.Get(zone.Spectrum.Axis, file, zone.Air, zone.Spectrum.Segments);
+                reference.Describe(zone.Spectrum.Values, out ranked,
+                    adaptive.SelectedIndex == 1 ? zone.CorrectedProfile : null, MinimumPeakPercent);
+            }
+            string selected = elements.Text.Trim();
+            updatingCandidates = true;
+            candidates.BeginUpdate();
+            try
+            {
+                shownCandidates = ranked;
+                candidates.Items.Clear();
+                foreach (var candidate in ranked)
+                    candidates.Items.Add(string.Format("{0} · {1} pics · score {2:F2}", candidate.Element, candidate.Peaks, candidate.Score));
+                candidates.SelectedIndex = Array.FindIndex(ranked, c => c.Element == selected);
+                candidates.Enabled = ranked.Length > 0;
+            }
+            finally { candidates.EndUpdate(); updatingCandidates = false; }
+        }
+        catch (IOException error) { summary.Text = error.Message; }
+        catch (UnauthorizedAccessException error) { summary.Text = error.Message; }
     }
 
     void UpdateLineList()
     {
         ShowNistReference(elements.Text.Trim());
-        if (zone.UsesNist && verificationSummary != null && detectedOnly.Checked)
+        var detected = verified.Where(item => item.Detected).ToArray();
+        double threshold = Evidence.MinimumContrast(detected, MinimumPeakPercent);
+        var retained = new HashSet<Evidence.Finding>(Evidence.KeepPeaks(detected, MinimumPeakPercent));
+        peakThreshold.Enabled = zone.Evidence != null;
+        if (verifiedElement != null)
+        {
+            var fitted = Evidence.KeepPeaks(fittedFindings, MinimumPeakPercent);
+            verificationSummary = string.Format(
+                "{0} · Pics retenus · 1.0.0 : {1} · 1.2.1 : {2} · 1.4.3 : {3} · Indice 1.4.3 : {4:F1}/100\r\n{5}",
+                verifiedElement, Evidence.KeepPeaks(fixedFindings, MinimumPeakPercent).Length,
+                Evidence.KeepPeaks(adaptiveFindings, MinimumPeakPercent).Length,
+                fitted.Length, Evidence.Confidence(fitted), zone.SaturationReport);
+            if (verificationGaps > 0)
+                verificationSummary += string.Format(" {0} raie(s) hors bandes mesurées.", verificationGaps);
+        }
+        peakThresholdLabel.Text = string.Format("Hauteur min.\r\n{0} % · {1:G3} coups", peakThreshold.Value, threshold);
+        if (verificationSummary != null && detectedOnly.Checked && overlay.ReferenceElement != null)
         {
             overlay.ReferenceMatchesOnly = true;
-            overlay.ReferenceLines = verified.Where(item => item.Detected).Select(item => item.Line).ToArray();
+            overlay.ReferenceLines = detected.Where(retained.Contains).Select(item => item.Line).ToArray();
         }
+
+        var selected = new HashSet<Evidence.Finding>(lines.SelectedItems.Cast<Evidence.Finding>());
         lines.BeginUpdate();
         try
         {
@@ -755,7 +899,11 @@ sealed class MaterialInspector : Form
             overlay.SelectedLines = new double[0];
             overlay.Invalidate();
             foreach (var item in verified)
-                if (!detectedOnly.Checked || item.Detected) lines.Items.Add(item);
+            {
+                if (item.Detected ? !retained.Contains(item) : detectedOnly.Checked) continue;
+                int index = lines.Items.Add(item);
+                if (selected.Contains(item)) lines.SetSelected(index, true);
+            }
         }
         finally { lines.EndUpdate(); }
         if (verificationSummary == null)
@@ -763,10 +911,11 @@ sealed class MaterialInspector : Form
                 "Choisissez un élément, puis cliquez sur Vérifier avec NIST pour rechercher ses pics dans la moyenne de la zone.";
         else if (verified.Count == 0)
             summary.Text = verificationSummary + "\r\nAucune raie exploitable dans la plage mesurée.";
-        else if (lines.Items.Count == 0)
+        else if (detected.Length == 0 && detectedOnly.Checked)
             summary.Text = verificationSummary + "\r\nDécochez « Pics concordants uniquement » pour afficher et cartographier les positions attendues.";
         else
-            summary.Text = verificationSummary + "\r\nCtrl + clic pour sélectionner jusqu’à six raies à cartographier.";
+            summary.Text = verificationSummary + string.Format("\r\nJauge : {0}/{1} pics concordants affichés. Ctrl + clic pour sélectionner les raies à cartographier.",
+                retained.Count, detected.Length);
     }
 
     Bitmap[] BuildMaps(Evidence.Finding[] selected, double[] scales)

@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Reflection;
 
-[assembly: AssemblyVersion("1.4.2.0")]
-[assembly: AssemblyFileVersion("1.4.2.0")]
+[assembly: AssemblyVersion("1.5.5.0")]
+[assembly: AssemblyFileVersion("1.5.5.0")]
 
 sealed class PeakAnalysis
 {

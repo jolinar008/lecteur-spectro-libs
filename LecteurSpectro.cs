@@ -103,8 +103,13 @@ sealed class NistCatalog
     public sealed class Entry
     {
         public readonly string Element;
-        public readonly double Nm, Intensity;
-        public Entry(string element, double nm, double intensity) { Element = element; Nm = nm; Intensity = intensity; }
+        public readonly double Nm, Intensity, ReferenceIntensity;
+        public readonly int Ion;
+        public Entry(string element, double nm, double intensity, double referenceIntensity, int ion)
+        {
+            Element = element; Nm = nm; Intensity = intensity;
+            ReferenceIntensity = referenceIntensity; Ion = ion;
+        }
     }
     static readonly SearchCache<NistCatalog> cache = new SearchCache<NistCatalog>(2);
     public readonly string Header;
@@ -113,6 +118,8 @@ sealed class NistCatalog
     {
         return cache.Get(SearchVersion.File(file) + "|" + air, () => new NistCatalog(file, air));
     }
+    static readonly char[] AsdIntensityFlags = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ*?:".ToCharArray();
+
     NistCatalog(string file, bool air)
     {
         var entries = new List<Entry>();
@@ -128,7 +135,12 @@ sealed class NistCatalog
                 if (!Parse(fields[2], out nm) && !Parse(fields[4], out nm)) continue;
                 nm = NistWavelength.ForComparison(fields, nm, air);
                 if (fields.Length <= 6 || !Parse(fields[6], out intensity)) intensity = double.NaN;
-                entries.Add(new Entry(fields[0], nm, intensity));
+                // Les suffixes ASD (par exemple r pour une raie renversée) sont conservés dans le fichier.
+                // Leur partie numérique sert uniquement au classement ajusté.
+                double referenceIntensity;
+                if (fields.Length <= 6 || !Parse(fields[6].Trim('"').TrimEnd(AsdIntensityFlags), out referenceIntensity))
+                    referenceIntensity = double.NaN;
+                entries.Add(new Entry(fields[0], nm, intensity, referenceIntensity, int.Parse(fields[1])));
             }
         }
         Entries = entries.ToArray();
@@ -235,13 +247,13 @@ sealed class NistSignatures
             && nm > 0 && !double.IsInfinity(nm);
     }
 
-    public string Describe(double[] values)
+    public string Describe(double[] values, int minimumPeakPercent = 0)
     {
         Candidate[] candidates;
-        return Describe(values, out candidates);
+        return Describe(values, out candidates, null, minimumPeakPercent);
     }
 
-    public string Describe(double[] values, out Candidate[] candidates, PeakAnalysis analysis = null)
+    public string Describe(double[] values, out Candidate[] candidates, PeakAnalysis analysis = null, int minimumPeakPercent = 0)
     {
         var peaks = new int[peakLimit];
         var contrasts = new double[peakLimit];
@@ -284,6 +296,14 @@ sealed class NistSignatures
             contrasts[place] = contrast;
             if (peakCount < peakLimit) peakCount++;
         }
+        double[] thresholds = new double[symbols.Length];
+        if (minimumPeakPercent > 0)
+            for (int p = 7; p < wavelengths.Length - 7; p++)
+            {
+                if (pixelContrasts[p] <= 0 || byPixel[p] == null) continue;
+                foreach (Match match in byPixel[p])
+                    thresholds[match.Element] = Math.Max(thresholds[match.Element], pixelContrasts[p] * minimumPeakPercent / 100);
+            }
         var scores = new double[symbols.Length];
         var hits = new int[symbols.Length];
         for (int rank = 0; rank < peakCount; rank++)
@@ -293,6 +313,7 @@ sealed class NistSignatures
             double strength = Math.Sqrt(contrasts[rank] / contrasts[0]) / Math.Sqrt(matches.Length);
             foreach (Match match in matches)
             {
+                if (pixelContrasts[peaks[rank]] < thresholds[match.Element]) continue;
                 hits[match.Element]++;
                 scores[match.Element] += strength * match.Weight / density[match.Element];
             }
@@ -315,7 +336,7 @@ sealed class NistSignatures
                 if (byPixel[p] == null) continue;
                 foreach (Match match in byPixel[p])
                 {
-                    if (match.Element == candidate)
+                    if (match.Element == candidate && pixelContrasts[p] >= thresholds[candidate])
                         found.Add(string.Format("{0:F3}/{1:F3} nm", wavelengths[p], match.Reference));
                 }
             }
@@ -2071,12 +2092,15 @@ sealed class SpectroForm : Form
     string[] zoneMatches;
     MaterialZone[] materialZones;
     int detectionMode;
+    int peakPercent = Evidence.DefaultMinimumPeakPercent;
+    readonly NumericUpDown minimumPeakPercent = Number(0, 100, Evidence.DefaultMinimumPeakPercent);
+    Button identifyMaterials;
     readonly FlowLayoutPanel materialBar = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
     bool updating;
 
     public SpectroForm(string initialFile)
     {
-        Text = "Lecteur de spectres v1.4.2";
+        Text = "Lecteur de spectres v1.5.5";
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 10);
         BackColor = ReaderTheme.Canvas;
@@ -2327,7 +2351,7 @@ sealed class SpectroForm : Form
         };
         toolbar.Controls.Add(displayMap);
         toolbar.Controls.SetChildIndex(displayMap, toolbar.Controls.IndexOf(mapMode) + 1);
-        var identify = new Button { Text = "Identifier les matériaux", AutoSize = true };
+        var identify = identifyMaterials = new Button { Text = "Identifier les matériaux", AutoSize = true };
         identify.Click += delegate {
             if (path == null) { status.Text = "  Ouvrez un fichier DAT."; return; }
             mapMode.SelectedIndex = 1;
@@ -2353,7 +2377,15 @@ sealed class SpectroForm : Form
             detectionMode = legacy.SelectedIndex;
             status.Text = "Relancez l’identification pour appliquer le nouveau détecteur NIST.";
         };
-        materialBar.Controls.AddRange(new Control[] { identify, inspect, saveStandard, validate, legacy });
+        minimumPeakPercent.AccessibleName = "Hauteur minimale NIST en pourcentage par élément";
+        minimumPeakPercent.Width = 58;
+        minimumPeakPercent.ValueChanged += delegate {
+            peakPercent = (int)minimumPeakPercent.Value;
+            status.Text = "Relancez l’identification pour appliquer le seuil NIST.";
+        };
+        materialBar.Controls.AddRange(new Control[] { identify, inspect, saveStandard, validate, legacy,
+            new Label { Text = "Hauteur min. NIST (%)", AutoSize = true, Margin = new Padding(6, 8, 0, 0) },
+            minimumPeakPercent });
         surface.Controls.Add(materialBar);
         var export = new Button { Text = "Exporter la carte…", Width = 212 };
         export.Click += async delegate {
@@ -2582,7 +2614,7 @@ sealed class SpectroForm : Form
         plot.Wavelengths = wavelengths;
         surfacePlot.Wavelengths = wavelengths;
         UpdateLegend();
-        Text = "Lecteur de spectres v1.4.2 — " + (next.Length == 1 ? Path.GetFileName(path) : next.Length + " voies");
+        Text = "Lecteur de spectres v1.5.5 — " + (next.Length == 1 ? Path.GetFileName(path) : next.Length + " voies");
         updating = true;
         try
         {
@@ -2639,7 +2671,7 @@ sealed class SpectroForm : Form
                 width.Value = columns;
         }
         finally { updating = false; }
-        Text = "Lecteur de spectres v1.4.2 — " + Path.GetFileName(path);
+        Text = "Lecteur de spectres v1.5.5 — " + Path.GetFileName(path);
         UpdateLegend();
         RefreshSpectrum();
         InvalidateInformation();
@@ -2871,7 +2903,7 @@ sealed class SpectroForm : Form
             if (axis.Count < 2) continue;
             joint[z] = new JointSpectrum { Axis = axis.ToArray(), Values = intensities.ToArray(), Segments = segments.ToArray() };
             details[z] = new MaterialZone { Spectrum = joint[z], Inputs = inputs, Air = air,
-                Mode = detectionMode, Saturation = format == SpectrumFormat.U16 ? saturation.ToArray() : null, DatabaseName = DatabaseNames[database], UsesNist = database == 0 };
+                Mode = detectionMode, MinimumPeakPercent = peakPercent, Saturation = format == SpectrumFormat.U16 ? saturation.ToArray() : null, DatabaseName = DatabaseNames[database], UsesNist = database == 0 };
             coverage[z] = string.Join(" · ", used);
         }
         var result = new string[zones.Means.Length];
@@ -2901,7 +2933,7 @@ sealed class SpectroForm : Form
                         reference = NistSignatures.Get(spectrum.Axis, databaseFile, air, spectrum.Segments);
                     previous = spectrum;
                     NistSignatures.Candidate[] candidates;
-                    result[z] = reference.Describe(spectrum.Values, out candidates, details[z].Analysis) + "\r\nRaies : moyenne mesurée / NIST";
+                    result[z] = reference.Describe(spectrum.Values, out candidates, details[z].Analysis, details[z].MinimumPeakPercent) + "\r\nRaies : moyenne mesurée / NIST";
                     details[z].NistCandidates = candidates;
                 }
             }
@@ -2928,8 +2960,8 @@ sealed class SpectroForm : Form
                         if (!checkedElements.TryGetValue(element, out check))
                         {
                             List<double> gap;
-                            var peaks = evidence.Find(zone, element, out gap).Where(f => f.Detected).ToList();
-                            check = string.Format("{0} : {1} pics dont {2} sans autre élément à ±0,06 nm", element, peaks.Count, peaks.Count(f => f.Alternatives == 0));
+                            var peaks = Evidence.KeepPeaks(evidence.Find(zone, element, out gap), zone.MinimumPeakPercent);
+                            check = string.Format("{0} : {1} pics dont {2} sans autre élément à ±0,06 nm", element, peaks.Length, peaks.Count(f => f.Alternatives == 0));
                             if (zone.Mode == 0) check += string.Format(" · indice {0:F1}/100", Evidence.Confidence(peaks));
                             checkedElements.Add(element, check);
                         }
@@ -2972,7 +3004,7 @@ sealed class SpectroForm : Form
                 for (int i = 0; i < result.Length; i++)
                 {
                     if (zones.Counts[i] == 0) continue;
-                    result[i] = reference.Describe(zones.Means[i].Intensity) + "\r\nRaies : moyenne mesurée / NIST";
+                    result[i] = reference.Describe(zones.Means[i].Intensity, peakPercent) + "\r\nRaies : moyenne mesurée / NIST";
                 }
                 return result;
             }
@@ -2999,8 +3031,16 @@ sealed class SpectroForm : Form
         try {
             if (save) LocalStandards.Prompt(this, StandardsFolder, materialZones[z].Spectrum);
             else using (var inspector = new MaterialInspector(materialZones[z], z + 1, (int)width.Value, displayedZones.Image.Height,
-                zigzag.Checked, (SpectrumFormat)format.SelectedIndex, SelectedPixelOnGrid(materialZones[z].Spectrum.Axis)))
+                zigzag.Checked, (SpectrumFormat)format.SelectedIndex, SelectedPixelOnGrid(materialZones[z].Spectrum.Axis),
+                (int)minimumPeakPercent.Value))
+            {
                 inspector.ShowDialog(this);
+                if (inspector.MinimumPeakPercent != (int)minimumPeakPercent.Value)
+                {
+                    minimumPeakPercent.Value = inspector.MinimumPeakPercent;
+                    identifyMaterials.PerformClick();
+                }
+            }
         } catch (Exception error) { MessageBox.Show(this, error.Message, "Identification"); }
     }
 
@@ -3279,6 +3319,11 @@ static class Program
     [STAThread]
     static void Main(string[] args)
     {
+        if (args.Length == 1 && args[0] == "--assistant-local-worker")
+        {
+            AssistantLocal.RunWorker();
+            return;
+        }
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
 #if ZONE3

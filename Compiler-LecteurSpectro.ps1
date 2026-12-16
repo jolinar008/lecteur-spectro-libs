@@ -13,9 +13,9 @@ $source = Join-Path $PSScriptRoot 'LecteurSpectro.cs'
 $identification = Join-Path $PSScriptRoot 'Identification.cs'
 $logo = Join-Path $PSScriptRoot 'Assets\logo-ilm.png'
 
-& $compiler /nologo /utf8output /target:winexe /platform:anycpu /optimize+ `
+& $compiler /nologo /utf8output /target:winexe /platform:x64 /optimize+ `
     /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll `
-    "/resource:$logo,LecteurSpectro.LogoILM.png" "/out:$output" $source $identification (Join-Path $PSScriptRoot 'Detection.cs') (Join-Path $PSScriptRoot 'Ajustement.cs')
+    "/resource:$logo,LecteurSpectro.LogoILM.png" "/out:$output" $source $identification (Join-Path $PSScriptRoot 'Detection.cs') (Join-Path $PSScriptRoot 'Ajustement.cs') (Join-Path $PSScriptRoot 'AssistantLocal.cs')
 if ($LASTEXITCODE -ne 0) {
     throw "La compilation a échoué (code $LASTEXITCODE)."
 }
