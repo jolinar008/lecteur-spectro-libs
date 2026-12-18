@@ -1,8 +1,23 @@
-﻿LECTEUR SPECTRO LIBS · iLM — v1.6.1 — 16 décembre 2026
+﻿LECTEUR SPECTRO LIBS · iLM — v1.7.0 — 18 décembre 2026
+
+PREMIÈRE UTILISATION
+
+1. Déposez le dossier des voies dans la fenêtre. Pour les DAT, gardez
+   le fichier longueurs-onde-nm.json avec les mesures pour utiliser NIST.
+2. Vérifiez le format, les points par ligne et le balayage en zigzag.
+3. Dans Cartographie, choisissez Zones spectrales et NIST ASD, puis
+   « Identifier les éléments ». Pour une vue en couleurs, choisissez RGB.
+4. Cliquez sur la carte ou choisissez une zone dans la liste. Le repère
+   indique le point dont le spectre est affiché.
+5. Avec « Examiner la zone », vérifiez plusieurs raies d’un candidat.
+   « Comparer avec ALIAS » ouvre la comparaison avec le spectre théorique.
+
+F1 ouvre l’aide de la fenêtre principale. Les réglages avancés donnent
+accès au seuil des pics et aux étalons.
 
 ASSISTANT LOCAL
 
-Dans « Candidats et cartes de raies… », ouvrir « Assistant local » puis
+Dans « Examiner la zone », ouvrir « Assistant local » puis
 « Analyser la zone ». Le bouton examine les raies du classement ajusté
 1.4.3. L’écran classe les éléments par indice de concordance, regroupe les
 attributions possibles pour un même pic et propose deux raies précises
@@ -51,7 +66,7 @@ spectre du point sélectionné et les actions d’identification.
 
 DÉMARRAGE DE LA VERSION PRÊTE À L'EMPLOI
 
-1. Conserver ensemble les fichiers de la version 1.6.1 dans un
+1. Conserver ensemble les fichiers de la version 1.7.0 dans un
    dossier accessible en écriture. Ne pas lancer l'EXE depuis l'archive.
 2. Ouvrir LecteurSpectro-Identification-ILM-Materiaux.exe.
    Le logo iLM est intégré. Windows avec .NET Framework 4.8 est nécessaire.
@@ -95,12 +110,12 @@ sélectionner le mode dans la fenêtre principale et relancer l’analyse.
 IDENTIFICATION ET COMPARAISON
 
 Choisir la base NIST et le mode « NIST 1.4.3 · ajustement », puis lancer
-« Identifier les matériaux ». Pour comparer les classements, choisir
+« Identifier les éléments ». Pour comparer les classements, choisir
 « NIST 1.2.1 · adaptatif » ou « NIST 1.0.0 · fixe » et relancer.
 Les autres bases gardent leur classement expérimental. Le mode choisi
 s’applique à la vérification NIST des éléments associés aux candidats.
 
-Dans « Candidats et cartes de raies… », choisir un élément et cliquer
+Dans « Examiner la zone », choisir un élément et cliquer
 sur « Vérifier avec NIST ». Le sélecteur local change la liste consultée
 sans modifier la segmentation ni le classement principal. La moyenne
 corrigée peut être affichée à la place du signal brut. Les cartes de
@@ -160,7 +175,7 @@ OUVRIR ET AFFICHER UNE CARTOGRAPHIE
   doivent correspondre à l'acquisition.
 - Cocher Zigzag uniquement si le balayage change de sens une ligne sur
   deux. L'ancienne option Miroir X a été retirée.
-- Choisir Zones spectrales et le nombre de zones, puis Afficher la carte.
+- Choisir Zones spectrales et le nombre de zones, puis lancer le calcul.
   Le calcul est terminé quand la progression atteint 100 %.
 - La teinte dépend du matériau proposé ; le fer est en gris clair.
   La luminosité varie avec le signal mesuré. La légende précise les
@@ -169,8 +184,8 @@ OUVRIR ET AFFICHER UNE CARTOGRAPHIE
 IDENTIFIER ET VÉRIFIER LES RAIES
 
 - Choisir la base : Aalto LASOLIBS (références expérimentales) ou NIST ASD
-  (raies atomiques). Cliquer sur Identifier les matériaux.
-- Ouvrir Candidats et cartes de raies, puis choisir un candidat/élément.
+  (raies atomiques). Cliquer sur Identifier les matériaux (Aalto) ou Identifier les éléments (NIST).
+- Ouvrir Examiner la zone, puis choisir un candidat/élément.
 - Le bleu est la moyenne de la zone. Le vert, lorsqu'il est affiché,
   est le pixel sélectionné. Les signaux sont normalisés séparément.
 - En mode NIST, les traits orange dans la bande inférieure indiquent
@@ -247,7 +262,7 @@ Vérifiez les interférences et la concordance spatiale de plusieurs raies.
 SUPERPOSITION DU SPECTRE THÉORIQUE ALIAS
 
 1. Analysez une zone avec la base NIST ASD, puis ouvrez son inspection.
-2. Ouvrez l’onglet « ALIAS hors ligne ». Dans « Élément à superposer »,
+2. Ouvrez l’onglet « ALIAS hors ligne ». Dans « Superposer »,
    choisissez le symbole voulu (par exemple Cu). Vous pouvez aussi cliquer
    sur une ligne du tableau après « Comparer ALIAS et NIST ».
 3. Comparez les positions des pics de la moyenne mesurée de la zone (bleu)

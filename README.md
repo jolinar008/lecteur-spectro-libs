@@ -1,12 +1,16 @@
 # Lecteur Spectro LIBS · iLM
 
+**v1.7.0 · Interface guidée** — Déposez le dossier des voies dans la fenêtre. Vérifiez la grille, choisissez Zones spectrales et cliquez sur Identifier les éléments. Sélectionnez une zone pour examiner les raies ou comparer avec ALIAS. F1 ouvre l’aide.
+
+[Télécharger le guide illustré v1.7.0 (PDF)](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.7.0/Guide_Avantes_Illustre_v1.7.0.pdf)
+
 Lecteur Windows de spectres et de cartographies, avec identification assistée des matériaux et recherche de raies NIST. La version 1.4.0 ajuste les pics par profils gaussien et Voigt, repère les saturations U16 et classe les candidats NIST sur plusieurs raies. Les modes 1.2.1 et 1.0.0 restent disponibles pour comparer les résultats. L’indice sur 100 est expérimental et doit être vérifié sur des étalons. La correction horizontale suit le champ miroir_x de chaque calibration.
 
 La version 1.4.2 ajoute la navigation dans le profil spectral. Cliquez sur un sommet pour lire sa longueur d’onde et son intensité et retrouver sa concordance NIST dans la liste. La molette contrôle le zoom. Le mode d’emploi détaille les trois modes NIST.
 
 La v1.5.5 fixe le seuil NIST initial à **20 %** du pic concordant le plus fort de chaque élément. Le réglage de 0 à 100 % agit sur le classement NIST et sur le rapport de l’assistant local. Le bouton **Tout afficher** ramène le seuil à 0 %.
 
-La v1.6.1 ajoute la comparaison ALIAS/NIST hors ligne et la superposition du spectre théorique. Dans l’onglet **ALIAS hors ligne**, choisissez **Élément à superposer** ou cliquez sur sa ligne dans le tableau. La moyenne mesurée apparaît en bleu, la simulation en orange. Le [mode d’emploi](MODE-EMPLOI.txt) détaille les réglages et le zoom.
+La v1.6.1 ajoute la comparaison ALIAS/NIST hors ligne et la superposition du spectre théorique. Dans l’onglet **ALIAS hors ligne**, choisissez **Superposer** ou cliquez sur sa ligne dans le tableau. La moyenne mesurée apparaît en bleu, la simulation en orange. Le [mode d’emploi](MODE-EMPLOI.txt) détaille les réglages et le zoom.
 
 L’assistant fonctionne sur CPU et hors ligne dans un processus auxiliaire. Pour l’utiliser, extraire le **ZIP de release complet** et conserver le dossier `IA` à côté de l’exécutable. Ce dossier contient le moteur natif et le modèle.
 
@@ -16,7 +20,7 @@ La [fiche de reprise](REPRISE-AU-BUREAU.md) rassemble les nouveautés, les essai
 
 ## Télécharger
 
-**Version prête à l'emploi : [release v1.6.1](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.6.1)** — [ZIP Windows complet avec NIST, Aalto et le modèle IA (~508 Mo)](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.6.1/LecteurSpectro-ILM-Windows-v1.6.1.zip). Extraire le ZIP entièrement, puis lancer l'EXE. Le fichier `MODE-EMPLOI.txt` accompagne le programme.
+**Version prête à l'emploi : [release v1.7.0](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.7.0)** — [ZIP Windows complet avec NIST, Aalto et le modèle IA (~503 Mo)](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.7.0/LecteurSpectro-ILM-Windows-v1.7.0.zip). Extraire le ZIP entièrement, puis lancer l'EXE. Le fichier `MODE-EMPLOI.txt` accompagne le programme.
 
 | Contenu | Téléchargement |
 | --- | --- |

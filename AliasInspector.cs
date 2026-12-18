@@ -22,6 +22,7 @@ sealed class AliasInspector : TabPage
     readonly ProfileOverlay graph = new ProfileOverlay { Dock = DockStyle.Top, Height = 225 };
     readonly ComboBox element = new ComboBox { Width = 70, DropDownStyle = ComboBoxStyle.DropDownList,
         AccessibleName = "Élément du spectre théorique" };
+    internal event Action<string> VerifyElement;
     readonly MaterialZone zone;
     readonly string folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "NIST-ASD-5.12");
     int graphRevision;
@@ -32,21 +33,47 @@ sealed class AliasInspector : TabPage
     {
         zone = data;
         this.readPercent = readPercent;
+        BackColor = Color.White;
+        Padding = new Padding(6);
         var settings = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(8, 6, 8, 4) };
         settings.Controls.AddRange(new Control[] {
             LabelFor("Température (K)"), temperature, LabelFor("log₁₀ densité (cm⁻³)"), density,
-            LabelFor("Résolution (nm)"), resolution, run });
+            LabelFor("Résolution (nm)"), resolution });
+        settings.Visible = false;
+        var plasma = new Button { Text = "Réglages du plasma  +", AutoSize = true };
+        var verify = new Button { Text = "Voir les raies", AutoSize = true, Enabled = false };
+        ReaderTheme.Style(plasma);
+        ReaderTheme.Style(verify);
+        plasma.Click += delegate {
+            settings.Visible = !settings.Visible;
+            plasma.Text = settings.Visible ? "Réglages du plasma  −" : "Réglages du plasma  +";
+        };
+        verify.Click += delegate {
+            if (VerifyElement != null && element.SelectedItem != null) VerifyElement((string)element.SelectedItem);
+        };
         var graphControls = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(8, 2, 8, 2) };
         var resetZoom = new Button { Text = "Vue complète", AutoSize = true };
         ReaderTheme.Style(resetZoom);
         resetZoom.Click += delegate { graph.ResetZoom(); };
-        graphControls.Controls.AddRange(new Control[] { LabelFor("Élément à superposer"), element, resetZoom });
+        graphControls.Controls.AddRange(new Control[] { run, LabelFor("Superposer"), element, verify, resetZoom, plasma });
         graph.Measured = zone.Spectrum;
         graph.TheoreticalLegend = "Sélectionnez un élément pour afficher son spectre théorique.";
         element.Items.AddRange(zone.Evidence.ElementsInRange(zone.Spectrum.Axis));
+        string lastProfileElement = null;
         Enter += delegate {
-            if (element.SelectedIndex < 0) element.SelectedIndex = element.FindStringExact(readElement());
+            string fromProfile = readElement();
+            if (lastProfileElement != fromProfile)
+            {
+                lastProfileElement = fromProfile;
+                int index = element.FindStringExact(fromProfile);
+                if (index >= 0) element.SelectedIndex = index;
+            }
         };
+        graph.PeakClicked += delegate(int index, double intensity, string trace) {
+            status.Text = string.Format("Pic mesuré à {0:F4} nm · {1:G6} coups. Utilisez « Voir les raies » pour vérifier les correspondances.",
+                zone.Spectrum.Axis[index], intensity);
+        };
+        element.SelectedIndexChanged += delegate { verify.Enabled = element.SelectedItem != null; };
         element.SelectedIndexChanged += async delegate { await UpdateSpectrum(); };
         table.CurrentCellChanged += delegate {
             if (table.CurrentRow == null) return;
@@ -57,11 +84,28 @@ sealed class AliasInspector : TabPage
             "Raies appariées · théorie / mesure (intensité théorique relative)" })
             table.Columns.Add(column, column);
         foreach (DataGridViewColumn column in table.Columns) column.SortMode = DataGridViewColumnSortMode.NotSortable;
+        table.BorderStyle = BorderStyle.None;
+        table.EnableHeadersVisualStyles = false;
+        table.ColumnHeadersDefaultCellStyle.BackColor = ReaderTheme.Ink;
+        table.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+        table.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+        table.ColumnHeadersHeight = 32;
+        table.DefaultCellStyle.SelectionBackColor = ReaderTheme.Accent;
+        table.DefaultCellStyle.SelectionForeColor = Color.White;
+        table.AlternatingRowsDefaultCellStyle.BackColor = ReaderTheme.Canvas;
+        table.GridColor = ReaderTheme.Border;
+        table.RowTemplate.Height = 30;
+        table.Columns[2].ToolTipText = "Coefficient de détection ALIAS de 0 à 1. Au-dessus de 0,5, vérifiez l’élément sur plusieurs raies.";
+        table.Columns[3].ToolTipText = "Nombre de raies retrouvées sur le nombre de raies attendues.";
+        table.Columns[5].ToolTipText = "Indice du classement NIST ajusté sur 100. Les deux méthodes ont des échelles différentes.";
+        status.BackColor = Color.FromArgb(220, 244, 241);
+        status.ForeColor = ReaderTheme.Ink;
+        Resize += delegate { graph.Height = Math.Max(135, Math.Min(320, ClientSize.Height * 39 / 100)); };
         Controls.Add(table);
         Controls.Add(status);
         Controls.Add(graph);
-        Controls.Add(graphControls);
         Controls.Add(settings);
+        Controls.Add(graphControls);
         ReaderTheme.Style(run, true);
         InvalidateResult();
         run.Click += async delegate { await Compare(); };
@@ -76,8 +120,7 @@ sealed class AliasInspector : TabPage
     {
         revision++;
         table.Rows.Clear();
-        status.Text = "Jauge de Profil et raies : " + readPercent() + " %. Comparaison avec NIST 1.4.3 ajusté. " +
-            "ALIAS calcule les émissivités relatives des raies I et II. Les indices ne sont pas des teneurs.";
+        status.Text = "Cliquez sur « Comparer ALIAS et NIST », puis choisissez une ligne pour superposer la théorie (orange) à la mesure (bleu). Seuil du profil " + readPercent() + " %.";
     }
 
     async Task UpdateSpectrum()
@@ -142,9 +185,10 @@ sealed class AliasInspector : TabPage
                     }
             string symbolToPlot = selectedElement ?? (table.CurrentRow == null ? null : table.CurrentRow.Cells[0].Value as string);
             if (symbolToPlot != null) element.SelectedIndex = element.FindStringExact(symbolToPlot);
-            status.Text = string.Format("Jauge {0} % · {1:G} K · {2:G3} cm⁻³ · résolution {3:F3} nm. " +
-                "{4} candidat(s) ALIAS au-dessus de k det = 0,5 · {5} avec au moins deux raies.", percent, t, ne, width,
-                aliasRanks.Count(r => r.Score > .5), aliasRanks.Count(r => r.Score > .5 && r.Matched >= 2));
+            status.Text = table.Rows.Count == 0 ? "Aucune concordance. Vérifiez la calibration et le seuil du profil." :
+                string.Format("Seuil du profil {0} % · {1} candidat(s) avec k det > 0,5 et au moins deux raies. " +
+                    "Cliquez sur une ligne pour comparer. Les scores ne donnent pas les concentrations.",
+                    percent, aliasRanks.Count(r => r.Score > .5 && r.Matched >= 2));
         }
         catch (IOException error) { if (!IsDisposed) status.Text = error.Message; }
         catch (UnauthorizedAccessException error) { if (!IsDisposed) status.Text = error.Message; }

@@ -449,9 +449,9 @@ sealed class ProfileOverlay : Control
             nist ? DatabaseName + " · positions de " + ReferenceElement + " (orange) · " + ReferenceLines.Length +
                 (ReferenceMatchesOnly ? " raie(s) concordante(s)" : " raie(s), toutes") : "Aucun profil de référence affiché";
         if (TheoreticalLegend != null) reference = TheoreticalLegend;
-        if (SelectedLines.Length > 0) reference += " · Raies NIST sélectionnées (violet)";
-        e.Graphics.DrawString(reference + (nist ? " · Positions seules, sans échelle d’intensité" : " · Échelles normalisées séparément"),
-            Font, Brushes.Black, 7, 23);
+        if (SelectedLines.Length > 0) reference += " · Sélection (violet)";
+        TextRenderer.DrawText(e.Graphics, reference, Font, new Rectangle(5, 23, Width - 10, 23), Color.Black,
+            TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
         double span = ViewEnd - ViewStart;
         if (span <= 0) return;
         foreach(var label in new[]{0,1,2,3,4}) {
@@ -557,7 +557,7 @@ sealed class MaterialInspector : Form
         TickFrequency = 25, SmallChange = 1, LargeChange = 10, Enabled = false,
         AccessibleName = "Hauteur minimale, pourcentage du pic concordant le plus fort"
     };
-    readonly Label peakThresholdLabel = new Label { Dock = DockStyle.Top, Height = 50,
+    readonly Label peakThresholdLabel = new Label { Dock = DockStyle.Top, Height = 62,
         Text = "Hauteur min.\r\n0 %", TextAlign = ContentAlignment.MiddleCenter };
     readonly ComboBox adaptive = new ComboBox { Width=205, DropDownStyle=ComboBoxStyle.DropDownList };
     readonly CheckBox detectedOnly=new CheckBox { Text="Pics concordants uniquement", AutoSize=true, Checked=true };
@@ -576,6 +576,12 @@ sealed class MaterialInspector : Form
     readonly int columns,rows;
     readonly bool reverse;
     readonly SpectrumFormat format;
+
+    AliasInspector alias;
+    public void OpenAlias()
+    {
+        if (alias != null) tabs.SelectedTab = alias;
+    }
 
     public MaterialInspector(MaterialZone data,int number,int width,int height,bool zigzag,SpectrumFormat selected,
         double[] pixel = null, int minimumPeakPercent = Evidence.DefaultMinimumPeakPercent)
@@ -652,7 +658,7 @@ sealed class MaterialInspector : Form
         profile.Controls.Add(verification);
         profile.Controls.Add(peakReadout);
         var graph = new Panel { Dock = DockStyle.Top, Height = 230, BackColor = Color.White };
-        var gauge = new Panel { Dock = DockStyle.Right, Width = 108, Padding = new Padding(3), BackColor = ReaderTheme.Canvas };
+        var gauge = new Panel { Dock = DockStyle.Right, Width = 135, Padding = new Padding(3), BackColor = ReaderTheme.Canvas };
         var resetThreshold = new Button { Dock = DockStyle.Bottom, Text = "Tout afficher", AutoSize = true };
         ReaderTheme.Style(resetThreshold);
         resetThreshold.Click += delegate { peakThreshold.Value = 0; };
@@ -663,19 +669,49 @@ sealed class MaterialInspector : Form
         graph.Controls.Add(overlay);
         graph.Controls.Add(gauge);
         profile.Controls.Add(graph);
-        var maps=new TabPage("Cartes de raies");
+        profile.Resize += delegate { graph.Height = Math.Max(150, Math.Min(330, profile.Height * 40 / 100)); };
+        lines.HorizontalScrollbar = true;
+        lines.Font = new Font("Segoe UI", 10);
+        lines.BackColor = Color.White;
+        lines.IntegralHeight = false;
+        lines.BorderStyle = BorderStyle.None;
+        summary.BackColor = ReaderTheme.Canvas;
+        peakReadout.BackColor = Color.FromArgb(220, 244, 241);
+        peakReadout.ForeColor = ReaderTheme.Accent;
+        candidates.AccessibleName = "Candidat de la zone";
+        elements.AccessibleName = "Symbole chimique à vérifier";
+        adaptive.AccessibleName = "Mode de détection des pics";
+        elements.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+        elements.AutoCompleteSource = AutoCompleteSource.ListItems;
+        elements.SelectionChangeCommitted += delegate {
+            BeginInvoke(new Action(() => { if (!IsDisposed) ShowLines(); }));
+        };
+        var maps=new TabPage("Cartes de raies") { BackColor = Color.White };
+        var backToLines = new Button { Dock = DockStyle.Bottom, Text = "Choisir les raies dans le profil", Height = 40 };
+        ReaderTheme.Style(backToLines);
+        backToLines.Click += delegate { tabs.SelectedTab = profile; };
         maps.Controls.Add(images);
         maps.Controls.Add(mapStatus);
+        maps.Controls.Add(backToLines);
         mapStatus.Text="Vérifiez un élément dans l’onglet Profil et raies, puis sélectionnez les raies à cartographier.";
         tabs.TabPages.Add(profile); tabs.TabPages.Add(maps);
-        AddLocalAssistant(elements);
         if (data.UsesNist && data.Evidence != null)
         {
-            var alias = new AliasInspector(data, () => MinimumPeakPercent, () => elements.Text.Trim());
+            alias = new AliasInspector(data, () => MinimumPeakPercent, () => elements.Text.Trim());
+            alias.VerifyElement += delegate(string symbol) {
+                elements.Text = symbol;
+                ShowLines();
+            };
             tabs.TabPages.Add(alias);
             peakThreshold.ValueChanged += delegate { alias.InvalidateResult(); };
         }
-        Controls.Add(tabs); Controls.Add(bar);
+        AddLocalAssistant(elements);
+        Controls.Add(tabs);
+        Controls.Add(bar);
+        tabs.SelectedIndexChanged += delegate {
+            bar.Visible = tabs.SelectedTab == profile;
+            AcceptButton = tabs.SelectedTab == profile ? find : null;
+        };
         overlay.Measured=data.Spectrum;
         overlay.Pixel=pixel;
         overlay.DatabaseName=data.DatabaseName;
@@ -694,7 +730,7 @@ sealed class MaterialInspector : Form
                 elements.Items.Clear();
                 FillElements(new[] { element });
                 elements.SelectedIndex = 0;
-                ShowNistReference(element);
+                ShowLines();
                 return;
             }
             var h=data.Hits[candidates.SelectedIndex]; overlay.Candidate=h; overlay.Invalidate();
@@ -708,6 +744,8 @@ sealed class MaterialInspector : Form
         lines.SelectedIndexChanged+=delegate {
             var chosen = lines.SelectedItems.Cast<Evidence.Finding>().ToArray();
             draw.Enabled = chosen.Length > 0 && chosen.Length <= 6;
+            draw.Text = chosen.Length == 0 ? "Cartographier la sélection" :
+                chosen.Length > 6 ? "Limite de 6 raies" : "Cartographier (" + chosen.Length + "/6)";
             overlay.SelectedLines = chosen.Select(item => item.Detected ?
                 item.Input.Wavelengths[item.Pixel] : item.Line.Nm).ToArray();
             overlay.Invalidate();
@@ -760,7 +798,7 @@ sealed class MaterialInspector : Form
     }
     void AddLocalAssistant(ComboBox elements)
     {
-        var page = new TabPage("Assistant local") { BackColor = Color.White };
+        var page = new TabPage("Assistant local") { BackColor = Color.White, Padding = new Padding(12) };
         var controls = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(6) };
         var analyze = new Button { Text = "Analyser la zone", AutoSize = true, Enabled = zone.Evidence != null };
         var cancel = new Button { Text = "Annuler", AutoSize = true, Enabled = false };
@@ -770,8 +808,16 @@ sealed class MaterialInspector : Form
                 "Consultez les éléments les mieux soutenus, les pics ambigus et les raies à comparer sur les cartes." };
         ReaderTheme.Style(analyze, true);
         ReaderTheme.Style(cancel);
+        var assistantHint = new Label { Dock = DockStyle.Top, Height = 48, BackColor = ReaderTheme.Canvas,
+            Padding = new Padding(8, 5, 8, 4) };
+        page.Enter += delegate {
+            assistantHint.Text = "Analyse hors ligne de la zone · NIST ajusté · seuil " + MinimumPeakPercent +
+                " %. Vérifiez les raies proposées dans le profil et sur les cartes.";
+        };
+        output.BorderStyle = BorderStyle.None;
         controls.Controls.AddRange(new Control[] { analyze, cancel });
         page.Controls.Add(output);
+        page.Controls.Add(assistantHint);
         page.Controls.Add(controls);
         tabs.TabPages.Add(page);
 
@@ -832,6 +878,12 @@ sealed class MaterialInspector : Form
         }
         if (zone.Evidence == null) return;
         element = char.ToUpperInvariant(element[0]) + element.Substring(1).ToLowerInvariant();
+        if (zone.UsesNist && shownCandidates != null)
+        {
+            updatingCandidates = true;
+            try { candidates.SelectedIndex = Array.FindIndex(shownCandidates, c => c.Element == element); }
+            finally { updatingCandidates = false; }
+        }
         ShowNistReference(element);
         List<double> gap;
         var classic = zone.Evidence.FindWithProfile(zone, element, out gap, null);
@@ -852,7 +904,7 @@ sealed class MaterialInspector : Form
         if (lines.Items.Count > 0)
         {
             if (((Evidence.Finding)lines.Items[0]).Detected) lines.SetSelected(0, true);
-            lines.Focus();
+            if (Visible) lines.Focus();
         }
     }
 
@@ -924,7 +976,7 @@ sealed class MaterialInspector : Form
             if (verificationGaps > 0)
                 verificationSummary += string.Format(" {0} raie(s) hors bandes mesurées.", verificationGaps);
         }
-        peakThresholdLabel.Text = string.Format("Hauteur min.\r\n{0} % · {1:G3} coups", peakThreshold.Value, threshold);
+        peakThresholdLabel.Text = string.Format("Hauteur min. {0} %\r\n{1:G3} coups", peakThreshold.Value, threshold);
         if (verificationSummary != null && detectedOnly.Checked && overlay.ReferenceElement != null)
         {
             overlay.ReferenceMatchesOnly = true;
@@ -937,6 +989,7 @@ sealed class MaterialInspector : Form
         {
             lines.Items.Clear();
             draw.Enabled = false;
+            draw.Text = "Cartographier la sélection";
             overlay.SelectedLines = new double[0];
             overlay.Invalidate();
             foreach (var item in verified)
