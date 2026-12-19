@@ -2131,7 +2131,7 @@ sealed partial class SpectroForm : Form
 
     public SpectroForm(string initialFile)
     {
-        Text = "Lecteur de spectres v1.7.0";
+        Text = "Lecteur de spectres v1.8.3";
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 10);
         BackColor = ReaderTheme.Canvas;
@@ -2218,6 +2218,11 @@ sealed partial class SpectroForm : Form
         section("3   Carte et analyse");
         mapMode.Width = referenceDatabase.Width = 212;
         toolbar.Controls.Add(mapMode);
+        var quick = new Button { Width = 216, Height = 42, Text = "Cartographie rapide…" };
+        quick.Click += delegate { OpenQuickMaps(); };
+        ReaderTheme.Style(quick,true);
+        toolbar.Controls.Add(quick);
+        help.SetToolTip(quick, "Choisir les raies et calculer directement leurs cartes sans segmentation (DAT U16 calibrés).");
         toolbar.Controls.Add(referenceLabel);
         toolbar.Controls.Add(referenceDatabase);
         var zoneRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
@@ -2710,7 +2715,7 @@ sealed partial class SpectroForm : Form
         plot.Wavelengths = wavelengths;
         surfacePlot.Wavelengths = wavelengths;
         UpdateLegend();
-        Text = "Lecteur de spectres v1.7.0 — " + (next.Length == 1 ? Path.GetFileName(path) : next.Length + " voies");
+        Text = "Lecteur de spectres v1.8.3 — " + (next.Length == 1 ? Path.GetFileName(path) : next.Length + " voies");
         updating = true;
         try
         {
@@ -2768,7 +2773,7 @@ sealed partial class SpectroForm : Form
                 width.Value = columns;
         }
         finally { updating = false; }
-        Text = "Lecteur de spectres v1.7.0 — " + Path.GetFileName(path);
+        Text = "Lecteur de spectres v1.8.3 — " + Path.GetFileName(path);
         UpdateLegend();
         RefreshSpectrum();
         InvalidateInformation();

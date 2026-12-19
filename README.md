@@ -1,8 +1,13 @@
 # Lecteur Spectro LIBS · iLM
 
-**v1.7.0 · Interface guidée** — Déposez le dossier des voies dans la fenêtre. Vérifiez la grille, choisissez Zones spectrales et cliquez sur Identifier les éléments. Sélectionnez une zone pour examiner les raies ou comparer avec ALIAS. F1 ouvre l’aide.
+**Version 1.8.3 · Cartographie rapide et rapports**
 
-[Télécharger le guide illustré v1.7.0 (PDF)](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.7.0/Guide_Avantes_Illustre_v1.7.0.pdf)
+Ouvrez le dossier des voies et vérifiez la grille ainsi que le zigzag. Deux parcours sont possibles.
+
+- **Raies connues** — Cliquez directement sur **Cartographie rapide…** pour les DAT U16 calibrés. Choisissez un élément, puis une longueur d’onde. Lancez le calcul et utilisez **Générer un rapport** pour exporter les cartes en PDF, PNG et CSV. Les rapports au fer sont des rapports de signaux.
+- **Échantillon à explorer** — Choisissez **Zones spectrales** et **Identifier les éléments**. Examinez les candidats NIST puis comparez plusieurs raies avec ALIAS.
+
+[Contexte et essais à reproduire avec Codex](REPRISE-AU-BUREAU.md) · [Télécharger le guide illustré v1.8.3 (PDF)](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.8.3/Guide_Avantes_Illustre_v1.8.3.pdf)
 
 Lecteur Windows de spectres et de cartographies, avec identification assistée des matériaux et recherche de raies NIST. La version 1.4.0 ajuste les pics par profils gaussien et Voigt, repère les saturations U16 et classe les candidats NIST sur plusieurs raies. Les modes 1.2.1 et 1.0.0 restent disponibles pour comparer les résultats. L’indice sur 100 est expérimental et doit être vérifié sur des étalons. La correction horizontale suit le champ miroir_x de chaque calibration.
 
@@ -20,7 +25,7 @@ La [fiche de reprise](REPRISE-AU-BUREAU.md) rassemble les nouveautés, les essai
 
 ## Télécharger
 
-**Version prête à l'emploi : [release v1.7.0](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.7.0)** — [ZIP Windows complet avec NIST, Aalto et le modèle IA (~503 Mo)](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.7.0/LecteurSpectro-ILM-Windows-v1.7.0.zip). Extraire le ZIP entièrement, puis lancer l'EXE. Le fichier `MODE-EMPLOI.txt` accompagne le programme.
+**Version prête à l'emploi : [release v1.8.3](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.8.3)** — [ZIP Windows complet avec NIST, Aalto et le modèle IA (~503 Mo)](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.8.3/LecteurSpectro-ILM-Windows-v1.8.3.zip). Extraire le ZIP entièrement, puis lancer l'EXE. Le fichier `MODE-EMPLOI.txt` accompagne le programme.
 
 | Contenu | Téléchargement |
 | --- | --- |

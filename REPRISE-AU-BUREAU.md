@@ -1,14 +1,28 @@
 # Reprendre le Lecteur Spectro LIBS iLM avec Codex
 
-## Point de départ au 18 décembre 2026
+## Point de départ au 19 décembre 2026
 
-La [release v1.7.0](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.7.0) correspond au [code 49a7008](https://github.com/jolinar008/lecteur-spectro-libs/tree/v1.7.0). Utiliser ce tag comme témoin pour les prochains essais. Vérifier les changements intervenus sur main avant de commencer.
+La [release v1.8.3](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.8.3) est le témoin pour les futurs essais. Comparer les changements de main au [tag v1.8.3](https://github.com/jolinar008/lecteur-spectro-libs/tree/v1.8.3) avant de travailler. Conserver cette version pour les comparaisons.
 
-- [ZIP Windows x64 complet](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.7.0/LecteurSpectro-ILM-Windows-v1.7.0.zip) · [Guide illustré de 14 pages](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.7.0/Guide_Avantes_Illustre_v1.7.0.pdf) · [Mode d’emploi](MODE-EMPLOI.txt)
+- [ZIP Windows x64 complet](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.8.3/LecteurSpectro-ILM-Windows-v1.8.3.zip) · [Guide illustré de 18 pages](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.8.3/Guide_Avantes_Illustre_v1.8.3.pdf) · [Mode d’emploi](MODE-EMPLOI.txt)
 - Extraire le ZIP entièrement sous Windows avec .NET Framework 4.8. Conserver NIST ASD 5.12, Aalto LASOLIBS et le dossier IA à côté de LecteurSpectro-Identification-ILM-Materiaux.exe. Le modèle fonctionne hors ligne sur CPU.
 - Pour modifier le code, compiler avec [Compiler-LecteurSpectro.ps1](Compiler-LecteurSpectro.ps1) dans une copie de travail distincte du témoin. Garder les acquisitions, calibrations et étalons personnels hors du dépôt.
 
-## Parcours à vérifier en premier
+## Test de référence de la 1.8.3 sur plaqueG_high_res_U16
+
+Pour les raies connues, **Cartographie rapide…** est accessible sans identification préalable. Le guide montre ce parcours aux pages 2 à 5. Les données de laboratoire et les fichiers de test ne sont pas inclus dans le dépôt.
+
+1. Ouvrir les quatre voies U16 avec horodatage et calibration. Vérifier 2 000 points par ligne, 8 000 lignes et zigzag activé. Chaque voie utile contient 15 999 744 spectres. Les horodatages contrôlés situent les 256 positions manquantes sur la dernière ligne.
+2. Sélectionner Ni 339,2986 et 341,4764 nm sur 7315538SP, Mn 403,0755 et 403,3070 nm et Fe 385,9910 nm sur 7214028SP. Le menu NIST peut proposer des arrondis différents. Vérifier les canaux retenus, respectivement 339,322144, 341,487946, 403,089935, 403,291107 et 385,975037 nm.
+3. Activer le fond local, les palettes par élément, la moyenne 10 × 10 et la division par Fe au seuil de 1 000 coups. Lancer le calcul complet. Le contraste est ramené à zéro si le centre moins la moyenne des canaux à ±7 est négatif. La division intervient après la moyenne des blocs complets. Les couleurs P2–P98 sont propres à chaque carte.
+4. Dans **Générer un rapport**, garder les quatre rapports et laisser la référence Fe décochée. Choisir les trois formats. Le CSV utilise UTF-8, le point-virgule et la virgule décimale. X0 et Y0 sont les coordonnées du coin supérieur gauche à partir de zéro. Préserver les cellules vides et les zéros.
+5. Contrôler 200 × 800 blocs, 160 000 lignes de données et 840 cellules vides dans chaque colonne de rapport. Le test local a retrouvé les cinq cartes de la 1.8.1 pixel par pixel et les valeurs numériques en mémoire avant mise en couleur. Le PDF A4 contient une image de 2 480 × 3 508 pixels par page. Tester aussi cinq cartes sur deux pages et le CSV seul.
+
+**Mesure locale unique** — 131 197 900 800 octets lus en 747,26 s, puis 0,43 s pour les trois exports après libération du cache des canaux. Le rapport utilise les résultats du dernier calcul affiché. Ces temps dépendent du poste et du stockage. Ne pas les comparer directement au rendu orange pleine résolution de la 1.7.0.
+
+**Interprétation** — Les deux rapports Mn/Fe augmentent vers le bas de la plaque. Les motifs Ni/Fe diffèrent davantage. Des raies du fer peuvent se superposer, notamment autour de 361,94 nm. Évaluer les décalages sur des raies isolées par voie. Éviter de conclure à une teneur sans étalonnage.
+
+## Parcours d’identification automatique
 
 1. Déposer le dossier des voies sur l’accueil. Vérifier le format, la largeur réelle du balayage, le zigzag et les voies actives. Pour les DAT, placer la calibration `longueurs-onde-nm.json` avec les mesures. Le nombre de spectres seul ne détermine pas les dimensions.
 2. Afficher la carte RGB, cliquer sur un point et contrôler le repère et son spectre. Dans **Zones spectrales**, choisir **NIST ASD**, puis **Identifier les éléments**. F1 ouvre l’aide de la fenêtre principale.
@@ -26,6 +40,11 @@ La [release v1.7.0](https://github.com/jolinar008/lecteur-spectro-libs/releases/
 - **v1.6.1** — Comparaison hors ligne du classement NIST 1.4.3 ajusté et du coefficient de détection ALIAS. La simulation locale s’inspire de l’article de Noël et al. La couverture, les paramètres atomiques disponibles, la température, la densité électronique et la largeur instrumentale influencent les résultats. Ni le coefficient ni l’indice NIST ne donnent une concentration.
 - **v1.7.0** — Accueil avec glisser-déposer, aide contextuelle, réglages avancés repliables, NIST par défaut, choix direct de la zone et raccourci ALIAS. Le numéro du mode NIST est indépendant de la version du lecteur.
 
+- **v1.8.0** — Lecture U16 par voie, aperçu, traitement multicœur et cache RAM limité à la fenêtre et à la sélection du dernier calcul.
+- **v1.8.1** — Palettes Ni, Mn et Fe, seuil de référence, moyennes par blocs et échelles indépendantes.
+- **v1.8.2** — Menus NIST locaux liés, filtrage par préfixe et saisie manuelle. Le symbole choisi désigne une cible à vérifier.
+- **v1.8.3** — Export hors ligne en C# des cartes choisies. Nom, titre, commentaire, date, logo, échelles et paramètres sont intégrés aux planches PDF et PNG.
+
 ## Où intervenir dans le code
 
 | Fichiers | Fonction |
@@ -34,11 +53,13 @@ La [release v1.7.0](https://github.com/jolinar008/lecteur-spectro-libs/releases/
 | [Detection.cs](Detection.cs) et [Ajustement.cs](Ajustement.cs) | Fond, bruit, pics et ajustements |
 | [Identification.cs](Identification.cs) | Inspecteur, sélection des raies et classement NIST |
 | [Alias.cs](Alias.cs) et [AliasInspector.cs](AliasInspector.cs) | Simulation, comparaison et superposition |
+| [Rapide.cs](Rapide.cs) | QuickEngine, cache, menus, moyennes, masques, couleurs et capture des valeurs numériques |
+| [Rapport.cs](Rapport.cs) | ReportForm, MapReport, CSV et assemblage PDF sans dépendance Python |
 | [AssistantLocal.cs](AssistantLocal.cs) | Analyse locale et restitution des résultats |
 
 ## Validation et prochains travaux proposés
 
-**Historique** — Les 29 contrôles de comparaison avec la 1.2.1 et les tests sur pics simulés sont antérieurs à la 1.7.0. Les relancer après toute modification de la détection ou des ajustements.
+**Historique** — Les 29 contrôles de comparaison avec la 1.2.1 et les tests sur pics simulés sont antérieurs à la 1.8.3. Les relancer après toute modification de la détection ou des ajustements.
 
 **Déjà essayé en 1.7.0** — Parcours graphique automatisé sur quatre voies Avantes U16, grille de 300 × 300, calcul des zones, inspection NIST, superposition ALIAS, retour au profil et carte RGB. La quatrième voie était incomplète. Cet essai vérifie le fonctionnement de l’interface. La justesse des attributions chimiques reste à évaluer sur des étalons.
 
@@ -47,9 +68,9 @@ La [release v1.7.0](https://github.com/jolinar008/lecteur-spectro-libs/releases/
 | Ordre proposé | Travail | Critère de vérification |
 | --- | --- | --- |
 | 1 | Tester les SIF, l’inférence CPU hors ligne et le parcours avec une personne qui découvre le lecteur sans PDF. | Relever les erreurs et les étapes nécessitant une aide. Vérifier que le rapport NIST reste lisible si le modèle est indisponible. |
-| 2 | Expliquer les écarts entre ALIAS et NIST. Distinguer raie absente, masquée, hors bande ou trop faible au regard du bruit. Mesurer la résolution par voie. | Examiner les confusions Fe et Th sur des étalons connus. Comparer les faux positifs et les éléments manqués à la 1.7.0. |
-| 3 | Mesurer séparément la lecture DAT, le calcul RGB et la segmentation avant de choisir entre optimisation CPU et GPU. | Répéter à froid et à chaud sur les mêmes données. Relever durée, mémoire maximale et écarts numériques. |
-| 4 | Cartographier le rapport de deux aires après correction du fond et conserver les cartes individuelles. | Masquer les dénominateurs trop faibles. Valider sur des zones connues avant toute interprétation quantitative. |
+| 2 | Expliquer les écarts entre ALIAS et NIST. Distinguer raie absente, masquée, hors bande ou trop faible au regard du bruit. Mesurer la résolution par voie. | Examiner les confusions Fe et Th sur des étalons connus. Comparer les faux positifs et les éléments manqués à la 1.8.3. |
+| 3 | Évaluer un cache persistant des canaux avec invalidation si le DAT, la calibration, le miroir ou la grille changent. | Répéter à froid et à chaud sur les mêmes données. Relever durée, mémoire maximale et écarts numériques. |
+| 4 | Étendre les rapports actuels de hauteurs de pics au rapport de deux aires après correction du fond et conserver les cartes individuelles. | Masquer les dénominateurs trop faibles. Valider sur des zones connues avant toute interprétation quantitative. |
 | 5 | Étudier la fusion d’une micrographie optique RGB et de la carte LIBS. | Comparer les contours des grains avec et sans fusion. Le recalage concerne uniquement ces deux modalités. |
 
 ## Références de travail
@@ -61,4 +82,4 @@ La [release v1.7.0](https://github.com/jolinar008/lecteur-spectro-libs/releases/
 
 ## Exemple de demande pour une prochaine session Codex
 
-> Lis REPRISE-AU-BUREAU.md et vérifie l’état de main. Garde la v1.7.0 comme témoin. Commence par reproduire le comparatif anneau et cœur aux trois seuils sans changer le classement. Présente les résultats par zone, les raies ambiguës et les essais impossibles faute de données. Propose ensuite une amélioration applicable à plusieurs matériaux.
+> Lis REPRISE-AU-BUREAU.md et vérifie les écarts entre main et v1.8.3. Commence par un test automatisé sur de petits DAT U16 synthétiques avec zigzag, miroir, ligne incomplète et Fe sous le seuil. Contrôle les valeurs CSV, les masques et la pagination avant de relancer plaqueG si le dossier est disponible. Distingue les résultats mesurés des hypothèses et conserve la version témoin.

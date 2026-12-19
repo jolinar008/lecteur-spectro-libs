@@ -1,4 +1,134 @@
-﻿LECTEUR SPECTRO LIBS · iLM — v1.7.0 — 18 décembre 2026
+﻿LECTEUR SPECTRO LIBS · iLM — v1.8.3 — 19 décembre 2026
+
+CARTOGRAPHIE ÉLÉMENTAIRE RAPIDE • v1.8.3
+
+GÉNÉRER UN RAPPORT • v1.8.3
+
+1. Dans Cartographie rapide, calculez les cartes. Pour une comparaison
+   Ni/Mn sur plaqueG, gardez les cinq raies proposées, utilisez le zigzag
+   et 2 000 points par ligne. Choisissez la moyenne 10 × 10 et cochez
+   Diviser par Fe avec un seuil de 1 000 coups.
+2. Cliquez sur « Générer un rapport » en bas de la fenêtre. La sélection
+   reprend les cartes du dernier calcul affiché, même si les cases du
+   panneau de gauche ont changé. Vérifiez la mention Aperçu avant l’export.
+3. Saisissez le nom de l’échantillon, le titre et un commentaire éventuel.
+   La carte Fe de référence est décochée par défaut. Vous pouvez l’ajouter
+   en coups aux cartes de rapports. Choisissez un ou plusieurs formats.
+4. Cliquez sur « Créer les fichiers… » et choisissez un dossier parent.
+   Un sous-dossier horodaté est créé. L’export utilise les cartes en mémoire
+   et ne lit pas les DAT. Il reste disponible après « Libérer le cache ».
+
+PDF et PNG • Planche A4 à 300 ppp, jusqu’à quatre cartes par page.
+Le PDF contient les planches en images, sans texte sélectionnable.
+Chaque carte affiche la cible, le canal de la calibration, la voie et
+les limites de son échelle. Le canal ne constitue pas un ajustement de pic.
+
+CSV • UTF-8, séparateur point-virgule et virgule décimale. X0 et Y0
+indiquent les coordonnées d’origine, à partir de zéro, après orientation.
+En mode 10 × 10, il s’agit du coin supérieur gauche du bloc. En aperçu,
+les coordonnées suivent le pas d’échantillonnage. Une colonne par carte
+contient le signal en coups ou le rapport sans unité avant écrêtage visuel.
+Une cellule vide indique une donnée absente ou masquée. Les zéros sont
+conservés. Un rapport de signaux ne mesure pas une teneur.
+
+SÉLECTION DES RAIES • v1.8.2
+
+Dans Cartographie rapide, choisissez un élément, puis une longueur d’onde
+et cliquez sur Ajouter. Les deux menus utilisent la base NIST ASD locale.
+La liste est limitée aux bandes couvertes par les voies cochées et aux
+canaux permettant le calcul du fond. Les dix premières propositions sont
+triées selon l’intensité de référence disponible. Les autres sont classées
+par longueur d’onde. Ces intensités ne prédisent pas celles de la plaque.
+I, II et III désignent les états neutre, une fois et deux fois ionisé.
+
+Pour chercher une raie, sélectionnez le texte de la longueur d’onde et
+tapez par exemple 341,47. Effacez pour retrouver la liste complète.
+Une valeur libre reste possible. Si deux raies partagent le même canal,
+le lecteur sélectionne la ligne existante. Pour changer son étiquette,
+retirez cette ligne avant d’ajouter la nouvelle cible.
+
+Le mode rapide utilise les positions tabulées du catalogue local (air de
+200 à 2 000 nm, vide en dehors). Vérifiez la convention de votre calibration.
+En cas de base manquante, saisissez directement le symbole et la position.
+
+COULEURS ET CONTRASTE
+
+Par défaut, le nickel va du bleu au turquoise, le manganèse du violet
+à l’orange et le fer du bleu nuit au blanc cassé. Chaque carte possède
+sa propre échelle. Les couleurs claires marquent les signaux élevés.
+Les seuils sont les percentiles 2 et 98 des valeurs valides, estimés
+sur un échantillon pour les grandes images. Si les seuils coïncident,
+la plage de secours commence à zéro. Le gris argenté marque les masques.
+
+Pour retrouver le style de la planche de contrôle, choisir « Par élément
+• moyenne 10 × 10 », cocher « Diviser par Fe » et calculer les cartes.
+La moyenne est calculée sur les blocs complets avant division par la
+moyenne du fer. Le seuil du fer s’applique à cette moyenne. Les blocs
+incomplets sont masqués. L’aperçu est toujours sous-échantillonné.
+Le mode orange classique reste disponible pour comparer avec la 1.8.0.
+Après un changement, relancer le calcul en laissant le cache coché.
+
+
+Pour afficher des raies connues sans passer par le calcul des zones,
+ouvrez les DAT « U16 + horodatage » avec les calibrations en nm.
+Vérifiez les points par ligne, le zigzag et les voies cochées. Le bouton
+« Cartographie rapide… » se trouve sous le choix du type de carte.
+Les SIF et les fichiers Double restent accessibles dans le parcours habituel.
+
+1. Cochez les raies utiles. Les cinq cibles initiales couvrent Ni, Mn et Fe.
+   Pour une autre raie, saisissez son symbole et sa position en nm puis
+   cliquez sur « Ajouter (nm) ». Les positions utilisent l’échelle de la
+   calibration. Aucune conversion air/vide ou recherche de pic n’est faite.
+   Le symbole est une étiquette à vérifier. Le programme retient le canal
+   le plus proche dans les voies actives qui couvrent la longueur d’onde.
+   Il écarte les bords qui ne permettent pas le calcul du fond. Le tableau
+   donne la position réellement mesurée et le nom de la voie.
+2. « Aperçu » échantillonne les deux axes, sans moyenne. Sur une grille de
+   2 000 × 8 000, un point sur 32 par axe donne 63 × 250 points. Le lecteur
+   parcourt les lignes retenues en entier. Un détail fin peut disparaître.
+3. « Calculer les cartes » lit chaque fichier nécessaire une fois pour les
+   canaux absents du cache. Le programme traite au plus 12 raies ensemble.
+   L’annulation intervient entre blocs de lecture et pendant le traitement.
+4. Choisissez la raie au-dessus de la carte. La molette zoome et le double
+   clic réinitialise la vue. Les couleurs claires indiquent un signal élevé. Le gris
+   identifie les valeurs manquantes ou une référence insuffisante.
+5. Pour changer le traitement, modifiez les options et relancez le calcul.
+   Les résultats précédents restent affichés jusqu’au lancement suivant.
+   « Exporter les PNG… » crée un sous-dossier avec les cartes affichées
+   et le relevé des paramètres. Les PNG représentent des intensités mises
+   en couleur. Les valeurs de chaque carte sont écrêtées pour l’affichage
+   en mode orange au 99e percentile avec un plafond minimal de 1 coup pour les intensités.
+
+OPTIONS ET LIMITES
+
+- Le fond local reprend la règle de la 1.7.0. Pour un canal p, on soustrait
+  la moyenne de p−7 et p+7, puis on ramène les valeurs négatives à zéro.
+  Désactivez cette option pour afficher les intensités brutes.
+- Avec « Diviser par Fe », gardez Fe 385,991 nm coché avec au moins une
+  autre raie. Le minimum de référence est réglable, initialement 1 000 coups.
+  Chaque pixel des autres cartes est divisé par le signal Fe du même point.
+  La carte Fe reste en coups. Ce calcul suppose que les grilles coïncident.
+  Un rapport de signaux ne donne pas une concentration.
+- Le cache RAM conserve le centre et le contraste des raies sélectionnées.
+  Il est limité à la fenêtre et à la sélection du dernier calcul. Passer de
+  l’aperçu à la pleine résolution impose une relecture. Le bouton « Libérer
+  le cache » conserve les images. Pour cinq raies de 16 millions de points,
+  prévoir environ 480 Mo pour le cache, 320 Mo pour les images, plus les
+  tableaux temporaires. Fermer puis rouvrir le dossier si la calibration change.
+- Le mode rapide n’effectue ni segmentation, ni identification automatique,
+  ni correction de décalage. Contrôlez plusieurs raies avec l’inspecteur NIST.
+  L’orientation de la dernière ligne incomplète suppose que les spectres
+  manquants sont à la fin de l’acquisition.
+
+EXEMPLE • PLAQUE G
+
+Ouvrir les quatre voies, vérifier la largeur de 2 000 points et cocher le
+balayage en zigzag. Les deux raies Ni utilisent la voie 7315538SP et les
+deux raies Mn ainsi que Fe la voie 7214028SP. Les autres voies ne sont pas
+lues par le calcul rapide avec cette sélection. Les positions Ni et Mn
+peuvent contenir des contributions de Fe. La carte ne suffit pas à valider
+l’attribution. Les fenêtres du fond diffèrent des interpolations particulières
+effectuées hors du lecteur lors de l’étude exploratoire de cette plaque.
 
 PREMIÈRE UTILISATION
 
@@ -66,7 +196,7 @@ spectre du point sélectionné et les actions d’identification.
 
 DÉMARRAGE DE LA VERSION PRÊTE À L'EMPLOI
 
-1. Conserver ensemble les fichiers de la version 1.7.0 dans un
+1. Conserver ensemble les fichiers de la version 1.8.3 dans un
    dossier accessible en écriture. Ne pas lancer l'EXE depuis l'archive.
 2. Ouvrir LecteurSpectro-Identification-ILM-Materiaux.exe.
    Le logo iLM est intégré. Windows avec .NET Framework 4.8 est nécessaire.
