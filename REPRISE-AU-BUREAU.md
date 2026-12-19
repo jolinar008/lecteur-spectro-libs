@@ -8,6 +8,12 @@ La [release v1.8.3](https://github.com/jolinar008/lecteur-spectro-libs/releases/
 - Extraire le ZIP entièrement sous Windows avec .NET Framework 4.8. Conserver NIST ASD 5.12, Aalto LASOLIBS et le dossier IA à côté de LecteurSpectro-Identification-ILM-Materiaux.exe. Le modèle fonctionne hors ligne sur CPU.
 - Pour modifier le code, compiler avec [Compiler-LecteurSpectro.ps1](Compiler-LecteurSpectro.ps1) dans une copie de travail distincte du témoin. Garder les acquisitions, calibrations et étalons personnels hors du dépôt.
 
+## Prochaine tâche prévue · v1.8.4 — à lancer plus tard
+
+> Vas-y pour la version 1.8.4 avec un cache permanent sur disque pour éviter de relire les fichiers DAT à chaque ouverture, puis teste sur plaqueG et compare les temps avec la 1.8.3.
+
+Attendre la demande de lancement. Conserver la 1.8.3 comme témoin. Sur plaqueG, reprendre les mêmes raies et réglages que ci-dessous. Chronométrer séparément la création du cache et sa réutilisation après fermeture complète du lecteur. Relever les octets lus dans les DAT et la taille du cache. Vérifier que les résultats restent identiques et que toute modification des données ou des paramètres pertinents invalide le cache.
+
 ## Test de référence de la 1.8.3 sur plaqueG_high_res_U16
 
 Pour les raies connues, **Cartographie rapide…** est accessible sans identification préalable. Le guide montre ce parcours aux pages 2 à 5. Les données de laboratoire et les fichiers de test ne sont pas inclus dans le dépôt.
@@ -80,6 +86,6 @@ Pour les raies connues, **Cartographie rapide…** est accessible sans identific
 - Guerrini et al. (2026). Fusion d’une micrographie RGB et de la carte µ-LIBS du mortier de Saint-Irénée. Le § 3.1 décrit une acquisition à **1 kHz**, avec Avantes et Andor, de deux millions de points à 15 µm en environ 33 min. La marque de la platine reste à confirmer. [DOI 10.1016/j.sab.2026.107604](https://doi.org/10.1016/j.sab.2026.107604)
 - Fabre et al. (2026). Imagerie multi-échelle des sulfosels, discrimination par le rapport As/Sb et effets du mélange spatial sur l’étendue apparente des inclusions. [DOI 10.1016/j.sab.2026.107658](https://doi.org/10.1016/j.sab.2026.107658)
 
-## Exemple de demande pour une prochaine session Codex
+## Contrôles complémentaires de non-régression
 
 > Lis REPRISE-AU-BUREAU.md et vérifie les écarts entre main et v1.8.3. Commence par un test automatisé sur de petits DAT U16 synthétiques avec zigzag, miroir, ligne incomplète et Fe sous le seuil. Contrôle les valeurs CSV, les masques et la pagination avant de relancer plaqueG si le dossier est disponible. Distingue les résultats mesurés des hypothèses et conserve la version témoin.
