@@ -36,7 +36,7 @@ sealed class ReportForm:Form
     static CheckBox Format(string name){return new CheckBox{Text=name,AutoSize=true,Checked=true};}
     public ReportForm(MapReport report,string initial){
         data=report;
-        Text="Générer un rapport • Lecteur Spectro 1.8.3";
+        Text="Générer un rapport • Lecteur Spectro 1.8.4";
         Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterParent;
         BackColor=Color.White;ForeColor=ReaderTheme.Ink;
         ClientSize=new Size(600,Math.Min(700,Screen.PrimaryScreen.WorkingArea.Height-90));
@@ -169,7 +169,7 @@ sealed class MapReport
         bmp.SetResolution(300,300);
         using(var g=Graphics.FromImage(bmp)){
             g.Clear(Color.FromArgb(246,249,251));g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-            TextAt(g,"LIBS     /     LECTEUR SPECTRO 1.8.3     /     "+DateTime.Now.ToString("dd.MM.yyyy"),105,74,1850,78,40,true,true);
+            TextAt(g,"LIBS     /     LECTEUR SPECTRO 1.8.4     /     "+DateTime.Now.ToString("dd.MM.yyyy"),105,74,1850,78,40,true,true);
             using(var stream=typeof(MapReport).Assembly.GetManifestResourceStream("LecteurSpectro.LogoILM.png"))
             if(stream!=null)using(var logo=Image.FromStream(stream)){
                 int w=Math.Min(315,145*logo.Width/logo.Height);

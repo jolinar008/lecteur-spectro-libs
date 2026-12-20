@@ -1,6 +1,8 @@
 # Lecteur Spectro LIBS · iLM
 
-**Version 1.8.3 · Cartographie rapide et rapports**
+**Version 1.8.4 · Cache permanent des canaux de cartographie**
+
+La cartographie rapide conserve désormais sur disque les intensités centrales et les contrastes locaux des raies calculées. Après fermeture complète du lecteur, les mêmes canaux peuvent être rechargés sans relire le contenu des DAT. La première lecture reste nécessaire ; changer le seuil Fe, la palette, le fond ou la moyenne réutilise les canaux puis recalcule les cartes. Voir [le fonctionnement du cache](CACHE-DISQUE.md). La [v1.8.3](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.8.3) reste le témoin de comparaison.
 
 Ouvrez le dossier des voies et vérifiez la grille ainsi que le zigzag. Deux parcours sont possibles.
 
@@ -25,7 +27,7 @@ La [fiche de reprise](REPRISE-AU-BUREAU.md) rassemble les nouveautés, les essai
 
 ## Télécharger
 
-**Version prête à l'emploi : [release v1.8.3](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.8.3)** — [ZIP Windows complet avec NIST, Aalto et le modèle IA (~503 Mo)](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.8.3/LecteurSpectro-ILM-Windows-v1.8.3.zip). Extraire le ZIP entièrement, puis lancer l'EXE. Le fichier `MODE-EMPLOI.txt` accompagne le programme.
+**Version prête à l'emploi : [release v1.8.4](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.8.4)** — [ZIP Windows complet avec NIST, Aalto et le modèle IA (~503 Mo)](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.8.4/LecteurSpectro-ILM-Windows-v1.8.4.zip). Extraire le ZIP entièrement, puis lancer l'EXE. Le fichier `MODE-EMPLOI.txt` accompagne le programme ; `CACHE-DISQUE.md` explique la réutilisation des canaux après fermeture du lecteur.
 
 | Contenu | Téléchargement |
 | --- | --- |
@@ -40,7 +42,7 @@ La [fiche de reprise](REPRISE-AU-BUREAU.md) rassemble les nouveautés, les essai
 1. Télécharger le dépôt complet en ZIP et extraire son contenu dans un dossier accessible en écriture.
 2. Dans ce dossier, exécuter `Installer-Bases.ps1` avec PowerShell. Le script extrait les deux archives locales, après contrôle de leurs empreintes SHA-256. Il ne télécharge rien.
 3. Lancer `LecteurSpectro-Identification-ILM-Materiaux.exe` sous Windows x64 avec .NET Framework 4.8.
-4. Ouvrir les données et leur calibration. Sélectionner la base souhaitée dans le lecteur ; Aalto est proposée par défaut.
+4. Ouvrir les données et leur calibration. Sélectionner la base souhaitée dans le lecteur ; NIST ASD est proposée par défaut.
 
 Si seul le programme a été téléchargé, extraire séparément les ZIP des bases **à côté de l'exécutable**, en conservant leurs dossiers internes :
 
@@ -78,7 +80,7 @@ Les bases proviennent de leurs auteurs respectifs. Conserver leurs attributions 
 
 ## Compiler
 
-Les cinq fichiers C# et `Assets/logo-ilm.png` doivent être présents. Depuis le dossier des sources :
+Les sources C# indiquées dans le script et `Assets/logo-ilm.png` doivent être présents. Depuis le dossier des sources :
 
 ```powershell
 powershell -NoProfile -File .\Compiler-LecteurSpectro.ps1

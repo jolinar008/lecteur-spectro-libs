@@ -15,6 +15,7 @@ sealed class QuickEngine
         public ushort[] Center;
         public float[] Net;
         public Slice(int n) { Center = new ushort[n]; Net = new float[n]; for(int i=0;i<n;i++) Net[i]=float.NaN; }
+        public Slice(ushort[] center,float[] net) { Center=center;Net=net; }
     }
     readonly Dictionary<string,Slice> cache=new Dictionary<string,Slice>();
     public string[] Elements;
@@ -23,15 +24,26 @@ sealed class QuickEngine
     public bool Average;
     public long BytesRead;
     public int Hits;
+    public int DiskHits;
+    public long CacheBytesRead,CacheBytesWritten;
+    public bool DiskEnabled=true;
+    public string CacheDirectory=QuickDiskCache.DefaultDirectory,CacheMessage;
     public bool Background=true, Keep=true, Multi=true;
     public int Reference=-1, Step=1;
     public double Floor=1;
     public CancellationToken Token;
     public Action<int> Progress;
     public void Clear(){cache.Clear();}
+    public long ClearDisk(){Clear();return new QuickDiskCache(CacheDirectory).Clear();}
     static string Key(Evidence.Finding f,int w,int h,bool reverse,int step){
         var info=new FileInfo(f.Input.Path);
-        return string.Join("|",info.FullName,info.Length,info.LastWriteTimeUtc.Ticks,w,h,reverse,step,f.Pixel);
+        string calibration=Path.Combine(info.DirectoryName,"longueurs-onde-nm.json");
+        string fileGrid=File.Exists(calibration)?QuickDiskCache.Digest(File.ReadAllBytes(calibration)):"sans-calibration";
+        var axis=f.Input.Wavelengths;
+        byte[] grid=axis==null?new byte[0]:new byte[checked(axis.Length*8)];
+        if(axis!=null)Buffer.BlockCopy(axis,0,grid,0,grid.Length);
+        return string.Join("|","U16-center-net7-v1",info.FullName.ToUpperInvariant(),info.Length,info.LastWriteTimeUtc.Ticks,
+            info.CreationTimeUtc.Ticks,w,h,reverse,step,f.Pixel,fileGrid,QuickDiskCache.Digest(grid));
     }
     static int U(byte[] buf,int p){return buf[p]|(buf[p+1]<<8);}
     public Bitmap[] Build(Evidence.Finding[] selected,double[] scales,int width,int height,bool zigzag,SpectrumFormat format)
@@ -39,6 +51,9 @@ sealed class QuickEngine
         if(format!=SpectrumFormat.U16 || selected.Length<1 || selected.Length>12 || width<1 || height<1 || Step<1 || Reference>=selected.Length || Floor<=0)
             throw new ArgumentException("Vérifiez les dimensions, le format U16 et les raies (1 à 12).");
         Numeric=new float[selected.Length][];Low=new double[selected.Length];BytesRead=0; Hits=0;
+        DiskHits=0;CacheBytesRead=CacheBytesWritten=0;CacheMessage=null;
+        var disk=new QuickDiskCache(CacheDirectory);
+        Token.ThrowIfCancellationRequested();
         int cols=(width-1)/Step+1,rows=(height-1)/Step+1,count=checked(cols*rows);
         const int size=4100;
         if(!Keep)Clear();
@@ -51,7 +66,13 @@ sealed class QuickEngine
             int p=selected[i].Pixel;
             if(p<8||p>=2041) throw new ArgumentException("Raie trop proche du bord de la voie.");
             if(cache.TryGetValue(keys[i],out parts[i])) Hits++;
-            else {parts[i]=new Slice(count);todo.Add(i);}
+            else {
+                ushort[] center;float[] net;
+                if(DiskEnabled && disk.TryLoad(keys[i],count,Token,out center,out net)){
+                    parts[i]=new Slice(center,net);DiskHits++;
+                    if(Keep)cache[keys[i]]=parts[i];
+                }else{parts[i]=new Slice(count);todo.Add(i);}
+            }
         }
         var groups=todo.GroupBy(i=>selected[i].Input.Path).ToArray();
         int done=0;
@@ -99,9 +120,14 @@ sealed class QuickEngine
             foreach(int i in indices){
                 if(keys[i]!=Key(selected[i],width,height,zigzag,Step)+"|"+reverse[i])throw new IOException("Fichier modifié pendant la lecture.");
                 if(Keep)cache[keys[i]]=parts[i];
+                if(DiskEnabled)disk.Save(keys[i],parts[i].Center,parts[i].Net,Token);
             }
             done++;
         }
+        for(int i=0;i<selected.Length;i++)
+            if(keys[i]!=Key(selected[i],width,height,zigzag,Step)+"|"+reverse[i])throw new IOException("Fichier ou calibration modifié pendant le calcul.");
+        if(DiskEnabled)disk.Trim(keys);
+        CacheBytesRead=disk.BytesRead;CacheBytesWritten=disk.BytesWritten;CacheMessage=disk.Message;
         var result=new Bitmap[parts.Length];
         try{
             Parallel.For(0,parts.Length,new ParallelOptions{MaxDegreeOfParallelism=Multi?3:1,CancellationToken=Token},i=>{
@@ -207,6 +233,8 @@ sealed partial class QuickDialog : Form
     readonly List<string> bounds=new List<string>();
     readonly CheckBox bg=Option("Soustraire le fond local (±7 canaux)",true);
     readonly CheckBox keep=Option("Garder en mémoire dans cette fenêtre",true);
+    readonly CheckBox disk=Option("Cache permanent sur disque",true);
+    readonly ToolTip cacheTip=new ToolTip();
     readonly CheckBox multi=Option("Calcul multicœur",true);
     readonly CheckBox ratio=Option("Diviser par Fe I 385,991 nm",false);
     readonly NumericUpDown floor=new NumericUpDown{Minimum=1,Maximum=65535,Value=1000,Width=86};
@@ -364,7 +392,8 @@ sealed partial class QuickDialog : Form
         palette.Items.AddRange(new object[]{"Par élément • pleine résolution","Par élément • moyenne 10 × 10","Orange classique • pleine résolution"});
         palette.SelectedIndex=0;
         panel.Controls.Add(palette);
-        panel.Controls.AddRange(new Control[]{bg,keep,multi,ratio,Row(new Label{Text="Minimum Fe (coups)",AutoSize=true,Padding=new Padding(0,5,0,0)},floor)});
+        panel.Controls.AddRange(new Control[]{bg,keep,disk,multi,ratio,Row(new Label{Text="Minimum Fe (coups)",AutoSize=true,Padding=new Padding(0,5,0,0)},floor)});
+        cacheTip.SetToolTip(disk,"Réutilise les canaux après fermeture du lecteur. Dossier : "+engine.CacheDirectory);
         floor.Enabled=false;ratio.CheckedChanged+=delegate{floor.Enabled=ratio.Checked;};
 
         Button preview=Btn("Aperçu"),go=Btn("Calculer les cartes");
@@ -373,15 +402,20 @@ sealed partial class QuickDialog : Form
         lines.ItemCheck+=delegate{if(IsHandleCreated)BeginInvoke(new Action(Overview));};
         remove.Click+=delegate{Overview();};add.Click+=delegate{Overview();};
         Overview();
-        var clear=Btn("Libérer le cache");
+        var clear=Btn("Libérer la RAM");
         panel.Controls.Add(clear);clear.Click+=delegate{engine.Clear();state.Text="Mémoire du calcul libérée.";};
+        var purge=Btn("Vider le cache disque");
+        panel.Controls.Add(purge);purge.Click+=delegate{
+            try{long bytes=engine.ClearDisk();state.Text=string.Format("Cache disque effacé ({0:N1} Mo) et RAM libérée.",bytes/1e6);}
+            catch(Exception ex){state.Text="Cache non effacé : "+ex.Message;}
+        };
         hint.Text="Cochez les raies puis lancez un aperçu. Seules les raies couvertes sont proposées. Vérifiez les interférences sur plusieurs cartes avant d’attribuer un élément.";
         Overview();
         cancel.Click+=delegate{if(active!=null)active.Cancel();};
         save.Click+=delegate{Export();};
         preview.Click+=async delegate{await Run(true);};go.Click+=async delegate{await Run(false);};
         FormClosing+=delegate(object sender,FormClosingEventArgs e){if(active!=null){active.Cancel();e.Cancel=true;}};
-        FormClosed+=delegate{ClearImages();engine.Clear();};
+        FormClosed+=delegate{ClearImages();engine.Clear();cacheTip.Dispose();};
     }
     bool Add(string name,double value){
         double best=double.MaxValue;
@@ -434,7 +468,7 @@ sealed partial class QuickDialog : Form
         engine.Average=palette.SelectedIndex==1&&!sample;
         if(engine.Average&&Math.Min(nx,ny)<10){state.Text="Grille trop petite pour une moyenne 10 × 10.";return;}
         engine.Reference=ratio.Checked?iron:-1;engine.Floor=(int)floor.Value;
-        engine.Background=bg.Checked;engine.Keep=keep.Checked;engine.Multi=multi.Checked;
+        engine.Background=bg.Checked;engine.Keep=keep.Checked;engine.Multi=multi.Checked;engine.DiskEnabled=disk.Checked;
         engine.Step=sample?Math.Max(1,Math.Min(32,Math.Min(nx,ny)/16)):1;
         active=new CancellationTokenSource();engine.Token=active.Token;
         var source=active;int last=-1;
@@ -451,7 +485,8 @@ sealed partial class QuickDialog : Form
             watch.Stop();images.AddRange(maps);
             string mode=sample?"Aperçu • un point sur "+engine.Step+" par axe":engine.Average?"Blocs de 10 × 10":"Pleine résolution";
             mode+=engine.Elements==null?" • Orange P99":" • Couleurs P2–P98";
-            string summary=string.Format("{0:F2} s  ·  {1:N1} Mo lus  ·  {2}/{3} raies en cache",watch.Elapsed.TotalSeconds,engine.BytesRead/1e6,engine.Hits,list.Length);
+            string summary=string.Format("{0:F2} s · DAT {1:N1} Mo · RAM {2} · disque {3}/{4}",watch.Elapsed.TotalSeconds,engine.BytesRead/1e6,engine.Hits,engine.DiskHits,list.Length);
+            cacheTip.SetToolTip(state,string.Format("Cache disque : {0:N1} Mo lus, {1:N1} Mo écrits.\r\n{2}\r\n{3}",engine.CacheBytesRead/1e6,engine.CacheBytesWritten/1e6,engine.CacheDirectory,engine.CacheMessage??""));
             report=Text+Environment.NewLine+mode+" • "+summary+Environment.NewLine+
                 (bg.Checked?"Fond local ±7 canaux":"Intensités brutes")+
                 (ratio.Checked?" • référence Fe 385,991 nm, minimum "+floor.Value+" coups":"")+Environment.NewLine;

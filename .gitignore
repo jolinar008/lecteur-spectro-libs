@@ -15,3 +15,8 @@ ChemiCam-Tokyo/
 *.pdb
 *.obj
 .vs/
+
+# Canaux calculés propres aux acquisitions locales
+Cache-Cartographies/
+Tests/Resultats-*/
+Tests/*.exe

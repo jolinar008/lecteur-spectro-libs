@@ -1,4 +1,19 @@
-﻿LECTEUR SPECTRO LIBS · iLM — v1.8.3 — 19 décembre 2026
+﻿LECTEUR SPECTRO LIBS - iLM - v1.8.4
+
+CACHE PERMANENT SUR DISQUE • v1.8.4
+
+Dans Cartographie rapide, laisser « Cache permanent sur disque » coché.
+Le premier calcul lit les voies puis enregistre les canaux sélectionnés
+dans Cache-Cartographies, à côté de l'EXE. Fermer puis rouvrir le lecteur
+permet de réutiliser ces canaux sans relire le contenu des DAT.
+Les mêmes réglages produisent les mêmes résultats que la v1.8.3.
+
+« Libérer la RAM » conserve le cache disque et les cartes affichées.
+« Vider le cache disque » efface les canaux calculés et libère la RAM ;
+les acquisitions et calibrations ne sont pas modifiées.
+Le bilan distingue les Mo de DAT lus des canaux récupérés en RAM/disque.
+L'infobulle du bilan donne le dossier et les octets de cache lus/écrits.
+Voir CACHE-DISQUE.md pour l'invalidation, les tailles et les contrôles.
 
 CARTOGRAPHIE ÉLÉMENTAIRE RAPIDE • v1.8.3
 
@@ -16,7 +31,7 @@ GÉNÉRER UN RAPPORT • v1.8.3
    en coups aux cartes de rapports. Choisissez un ou plusieurs formats.
 4. Cliquez sur « Créer les fichiers… » et choisissez un dossier parent.
    Un sous-dossier horodaté est créé. L’export utilise les cartes en mémoire
-   et ne lit pas les DAT. Il reste disponible après « Libérer le cache ».
+   et ne lit pas les DAT. Il reste disponible après « Libérer la RAM ».
 
 PDF et PNG • Planche A4 à 300 ppp, jusqu’à quatre cartes par page.
 Le PDF contient les planches en images, sans texte sélectionnable.
@@ -111,8 +126,9 @@ OPTIONS ET LIMITES
   Un rapport de signaux ne donne pas une concentration.
 - Le cache RAM conserve le centre et le contraste des raies sélectionnées.
   Il est limité à la fenêtre et à la sélection du dernier calcul. Passer de
-  l’aperçu à la pleine résolution impose une relecture. Le bouton « Libérer
-  le cache » conserve les images. Pour cinq raies de 16 millions de points,
+  l’aperçu à la pleine résolution charge une grille distincte, depuis le
+  cache disque si elle existe. « Libérer la RAM » conserve les images et
+  le cache permanent. Pour cinq raies de 16 millions de points,
   prévoir environ 480 Mo pour le cache, 320 Mo pour les images, plus les
   tableaux temporaires. Fermer puis rouvrir le dossier si la calibration change.
 - Le mode rapide n’effectue ni segmentation, ni identification automatique,
@@ -196,7 +212,7 @@ spectre du point sélectionné et les actions d’identification.
 
 DÉMARRAGE DE LA VERSION PRÊTE À L'EMPLOI
 
-1. Conserver ensemble les fichiers de la version 1.8.3 dans un
+1. Conserver ensemble les fichiers de la version 1.8.4 dans un
    dossier accessible en écriture. Ne pas lancer l'EXE depuis l'archive.
 2. Ouvrir LecteurSpectro-Identification-ILM-Materiaux.exe.
    Le logo iLM est intégré. Windows avec .NET Framework 4.8 est nécessaire.

@@ -8,11 +8,13 @@ La [release v1.8.3](https://github.com/jolinar008/lecteur-spectro-libs/releases/
 - Extraire le ZIP entièrement sous Windows avec .NET Framework 4.8. Conserver NIST ASD 5.12, Aalto LASOLIBS et le dossier IA à côté de LecteurSpectro-Identification-ILM-Materiaux.exe. Le modèle fonctionne hors ligne sur CPU.
 - Pour modifier le code, compiler avec [Compiler-LecteurSpectro.ps1](Compiler-LecteurSpectro.ps1) dans une copie de travail distincte du témoin. Garder les acquisitions, calibrations et étalons personnels hors du dépôt.
 
-## Prochaine tâche prévue · v1.8.4 — à lancer plus tard
+## v1.8.4 — cache disque et distribution complète
 
-> Vas-y pour la version 1.8.4 avec un cache permanent sur disque pour éviter de relire les fichiers DAT à chaque ouverture, puis teste sur plaqueG et compare les temps avec la 1.8.3.
+Le cache permanent de la cartographie rapide est implémenté dans [CacheCartographies.cs](CacheCartographies.cs) et [Rapide.cs](Rapide.cs), avec validation d'identité, empreinte du contenu, écriture atomique et repli sur le DAT. Les commandes de gestion sont dans la fenêtre de cartographie rapide. Voir [CACHE-DISQUE.md](CACHE-DISQUE.md).
 
-Attendre la demande de lancement. Conserver la 1.8.3 comme témoin. Sur plaqueG, reprendre les mêmes raies et réglages que ci-dessous. Chronométrer séparément la création du cache et sa réutilisation après fermeture complète du lecteur. Relever les octets lus dans les DAT et la taille du cache. Vérifier que les résultats restent identiques et que toute modification des données ou des paramètres pertinents invalide le cache.
+La v1.8.3 a été conservée comme témoin. Les contrôles synthétiques de `Tests/Verifier-Cache.ps1` comparent les valeurs, les masques, les bornes et les pixels au témoin (56 contrôles passés). Une acquisition locale de quatre voies et 3,9 millions de spectres par voie a été comparée sur sept cartes, en nouveaux processus : valeurs, cartes et CSV identiques. Les rapports détaillés sont conservés hors du dépôt avec les données de travail. La création du cache doit être chronométrée séparément de sa réutilisation ; le cache système n'est pas purgé pour les essais.
+
+La [release v1.8.4](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.8.4) fournit le ZIP complet avec le logo iLM, NIST, Aalto, le moteur et le modèle IA hors ligne, les sources et le mode d'emploi. Le ZIP n'embarque ni acquisition, ni entrée de cache personnelle. Dans l'essai local, le témoin prend 139,75 s et la création du cache 139,09 s ; trois nouveaux processus réutilisent ensuite les sept canaux en 0,166 à 0,169 s, pour 163,8 Mo de cache. Ces durées concernent le calcul seul sur ce poste et ne constituent pas une mesure de démarrage disque à froid.
 
 ## Test de référence de la 1.8.3 sur plaqueG_high_res_U16
 
@@ -60,6 +62,7 @@ Pour les raies connues, **Cartographie rapide…** est accessible sans identific
 | [Identification.cs](Identification.cs) | Inspecteur, sélection des raies et classement NIST |
 | [Alias.cs](Alias.cs) et [AliasInspector.cs](AliasInspector.cs) | Simulation, comparaison et superposition |
 | [Rapide.cs](Rapide.cs) | QuickEngine, cache, menus, moyennes, masques, couleurs et capture des valeurs numériques |
+| [CacheCartographies.cs](CacheCartographies.cs) | Cache permanent des canaux, validation, empreinte, écriture atomique et gestion du disque |
 | [Rapport.cs](Rapport.cs) | ReportForm, MapReport, CSV et assemblage PDF sans dépendance Python |
 | [AssistantLocal.cs](AssistantLocal.cs) | Analyse locale et restitution des résultats |
 

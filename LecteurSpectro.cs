@@ -2131,7 +2131,7 @@ sealed partial class SpectroForm : Form
 
     public SpectroForm(string initialFile)
     {
-        Text = "Lecteur de spectres v1.8.3";
+        Text = "Lecteur de spectres v1.8.4";
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 10);
         BackColor = ReaderTheme.Canvas;
@@ -2715,7 +2715,7 @@ sealed partial class SpectroForm : Form
         plot.Wavelengths = wavelengths;
         surfacePlot.Wavelengths = wavelengths;
         UpdateLegend();
-        Text = "Lecteur de spectres v1.8.3 — " + (next.Length == 1 ? Path.GetFileName(path) : next.Length + " voies");
+        Text = "Lecteur de spectres v1.8.4 — " + (next.Length == 1 ? Path.GetFileName(path) : next.Length + " voies");
         updating = true;
         try
         {
@@ -2773,7 +2773,7 @@ sealed partial class SpectroForm : Form
                 width.Value = columns;
         }
         finally { updating = false; }
-        Text = "Lecteur de spectres v1.8.3 — " + Path.GetFileName(path);
+        Text = "Lecteur de spectres v1.8.4 — " + Path.GetFileName(path);
         UpdateLegend();
         RefreshSpectrum();
         InvalidateInformation();
