@@ -85,7 +85,7 @@ static class VerifierCache184
         }
     }
     static Result Compare(Reader before,Reader after,string data,string cache,Options options,string name,object engine=null){
-        var a=before.Build(data,cache,options);var b=after.Build(data,cache,options,engine);
+        var a=before.Build(data,Path.Combine(data,"temoin"),options);var b=after.Build(data,cache,options,engine);
         Check(a.Fingerprint==b.Fingerprint,"Différence scientifique : "+name);
         results.Add(new{name=name,identical=true,datBytes=b.Bytes,diskHits=b.Disk,ramHits=b.Ram,cacheWritten=b.Written,notice=b.Notice});
         Console.WriteLine("PASS "+name+"; DAT="+b.Bytes+"; disque="+b.Disk+"; RAM="+b.Ram);
@@ -147,6 +147,6 @@ static class VerifierCache184
         Check(after.ClearDisk(engine)>0&&Directory.GetFiles(cache,"*.lsc").Length==0&&File.Exists(Path.Combine(cache,"ne-pas-supprimer.txt")),"Purge hors perimetre");
         r=Compare(before,after,data,cache,options,"apres-purge",engine);Check(r.Bytes>0&&r.Disk==0,"Purge sans effet");
         File.WriteAllText(Path.Combine(root,"verification.json"),new JavaScriptSerializer().Serialize(new{checks=checks,cases=results}));
-        Console.WriteLine("PASS "+checks+" controles; donnees numeriques, masques, echelles et pixels identiques a v1.8.3");
+        Console.WriteLine("PASS "+checks+" controles; donnees numeriques, masques, echelles et pixels identiques au temoin");
     }
 }

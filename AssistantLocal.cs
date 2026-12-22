@@ -114,7 +114,7 @@ static class AssistantLocal
             }
         }
         if (hasPair)
-            report.AppendLine("Dans « Profil et raies », choisir NIST 1.4.3, vérifier l’élément, sélectionner les deux raies NIST indiquées et comparer leurs structures spatiales.");
+            report.AppendLine("Dans « Profil et raies », choisir NIST 1.9.0, vérifier l’élément, sélectionner les deux raies NIST indiquées et comparer leurs structures spatiales.");
         else
             report.AppendLine("Comparer avec un étalon ou inspecter le spectre de la zone.");
         return report.ToString().TrimEnd();

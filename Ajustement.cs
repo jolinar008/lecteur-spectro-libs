@@ -83,12 +83,23 @@ sealed class FittedPeak
 
 sealed partial class Evidence
 {
-    public List<Finding> FitLines(MaterialZone zone)
-    {
-        var s = zone.Spectrum;
-        var profile = zone.CorrectedProfile;
-        var results = new List<Finding>();
-        var strongestPeaks = new Dictionary<int, double>();
+    // Par catalogue et milieu (air/vide), une seule grille de référence en mémoire.
+    sealed class ReferenceGrid {
+        public double[] Axis;
+        public int[] Segments;
+        public Dictionary<Tuple<int,string,int>,List<Line>> Lines;
+        public Dictionary<Tuple<int,string,int>,double> Maxima;
+    }
+    readonly object gridLock=new object();
+    ReferenceGrid lastGrid;
+    ReferenceGrid References(JointSpectrum s){
+        lock(gridLock){
+            if(lastGrid!=null && lastGrid.Axis.SequenceEqual(s.Axis) &&
+               lastGrid.Segments.SequenceEqual(s.Segments))return lastGrid;
+            return lastGrid=PrepareGrid(s);
+        }
+    }
+    ReferenceGrid PrepareGrid(JointSpectrum s){
         var referenceLines = new Dictionary<Tuple<int, string, int>, List<Line>>();
         var strongestLines = new Dictionary<Tuple<int, string, int>, double>();
         for (int first = 0; first < s.Axis.Length;)
@@ -96,10 +107,6 @@ sealed partial class Evidence
             int segment = s.Segments[first];
             int end = first + 1;
             while (end < s.Axis.Length && s.Segments[end] == segment) end++;
-            double maximum = 0;
-            for (int p = first + 7; p < end - 7; p++)
-                if (profile.Peaks[p] > maximum && !TouchesSaturation(zone, p)) maximum = profile.Peaks[p];
-            strongestPeaks[segment] = maximum;
             if (end - first > 14)
                 for (int i = Lower(axis, s.Axis[first + 7]); i < axis.Length && axis[i] <= s.Axis[end - 8]; i++)
                 {
@@ -115,6 +122,30 @@ sealed partial class Evidence
                     ranked.Add(line);
                 }
             first = end;
+        }
+        foreach(var key in referenceLines.Keys.ToArray())
+            referenceLines[key]=referenceLines[key].OrderByDescending(l=>l.ReferenceIntensity).Take(6).ToList();
+        return new ReferenceGrid{Axis=(double[])s.Axis.Clone(),Segments=(int[])s.Segments.Clone(),
+            Lines=referenceLines,Maxima=strongestLines};
+    }
+
+    public List<Finding> FitLines(MaterialZone zone)
+    {
+        var s = zone.Spectrum;
+        var profile = zone.CorrectedProfile;
+        var results = new List<Finding>();
+        var strongestPeaks = new Dictionary<int, double>();
+        var grid = References(s);
+        var referenceLines = grid.Lines;
+        var strongestLines = grid.Maxima;
+        for(int first=0;first<s.Axis.Length;){
+            int segment=s.Segments[first],end=first+1;
+            while(end<s.Axis.Length && s.Segments[end]==segment)end++;
+            double maximum = 0;
+            for (int p = first + 7; p < end - 7; p++)
+                if (profile.Peaks[p] > maximum && !TouchesSaturation(zone, p)) maximum = profile.Peaks[p];
+            strongestPeaks[segment] = maximum;
+            first=end;
         }
         var overallMaximum = strongestPeaks.Values.DefaultIfEmpty(0).Max();
         var peakSegments = new Dictionary<Finding, int>();
@@ -152,8 +183,14 @@ sealed partial class Evidence
             int pixel = Array.BinarySearch(input.Wavelengths, s.Axis[p]);
             double measured = Math.Sqrt(fit.Strength / Math.Max(fit.Strength, strongestPeaks[s.Segments[p]]));
             double competition = nearby.Values.Sum(f => f.Weight);
+            var leaders=nearby.Values.OrderByDescending(f=>f.Weight).Take(2).ToArray();
+            double firstWeight=leaders.Length>0?leaders[0].Weight:0;
+            double secondWeight=leaders.Length>1?leaders[1].Weight:0;
             foreach (var finding in nearby.Values)
             {
+                // Comparer avant la pondération par la qualité du pic.
+                double rival=finding==leaders[0]?secondWeight:firstWeight;
+                finding.Contested=rival>0 && finding.Weight<=1.25*rival;
                 finding.Input = input;
                 finding.Pixel = pixel;
                 finding.Fit = fit;
@@ -170,7 +207,7 @@ sealed partial class Evidence
         {
             List<Line> references;
             if (!referenceLines.TryGetValue(group.Key, out references)) continue;
-            var expected = references.OrderByDescending(l => l.ReferenceIntensity).Take(6).ToArray();
+            var expected = references;
             double maximum = strongestLines[group.Key];
             double covered = 0, total = 0;
             foreach (var line in expected)
@@ -199,8 +236,8 @@ sealed partial class Evidence
 
     public static double Confidence(IEnumerable<Finding> matches)
     {
-        double[] strongest = matches.Where(f => f.Detected).OrderByDescending(f => f.Weight)
-            .Take(3).Select(f => f.Weight).ToArray();
+        double[] strongest = matches.Where(f => f.Detected)
+            .Select(f => f.Weight * (f.Contested ? .8 : 1)).OrderByDescending(w=>w).Take(3).ToArray();
         return strongest.Length == 3 ? 100 * Math.Pow(strongest[0] * strongest[1] * strongest[2], 1.0/3) : 0;
     }
 
@@ -238,7 +275,7 @@ sealed partial class Evidence
         else result.Add("Piste principale : " + ranked[0].Element);
         foreach (var c in ranked.Take(3))
         {
-            result.Add(string.Format("{0} · {1} raies · indice {2:F1}/100", c.Element,c.Peaks,c.Score));
+            result.Add(string.Format("{0} · {1} raies · indice {2:F1}/100 · {3} disputées", c.Element,c.Peaks,c.Score, retained.Count(f=>f.Line.Element==c.Element && f.Contested)));
             result.Add(string.Join(", ", retained.Where(f => f.Line.Element == c.Element).Take(6)
                 .Select(f => string.Format("{0:F3}/{1:F3}", f.Fit.Center,f.Line.Nm))));
         }

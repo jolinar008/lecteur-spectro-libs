@@ -36,7 +36,7 @@ sealed class ReportForm:Form
     static CheckBox Format(string name){return new CheckBox{Text=name,AutoSize=true,Checked=true};}
     public ReportForm(MapReport report,string initial){
         data=report;
-        Text="Générer un rapport • Lecteur Spectro 1.8.4";
+        Text="Générer un rapport • Lecteur Spectro 1.9.2";
         Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterParent;
         BackColor=Color.White;ForeColor=ReaderTheme.Ink;
         ClientSize=new Size(600,Math.Min(700,Screen.PrimaryScreen.WorkingArea.Height-90));
@@ -48,7 +48,7 @@ sealed class ReportForm:Form
             ctrl.Width=525;ctrl.Height=h;box.Controls.Add(ctrl);
         };
         sample.Text=initial.Substring(0,Math.Min(60,initial.Length));
-        title.Text=data.Reference>=0?"Rapports de raies au fer":"Cartographie des raies";
+        title.Text=data.Reference>=0?"Rapports à "+data.ReferenceText():"Cartographie des raies";
         field("Échantillon",sample,30);field("Titre du rapport",title,30);
         field("Cartes du dernier calcul • quatre par page",selection,134);
         for(int i=0;i<data.Maps.Length;i++)selection.Items.Add(data.Label(i)+"   ·   "+data.Devices[i]+(i==data.Reference?"   ·   référence":""),i!=data.Reference);
@@ -103,7 +103,7 @@ sealed class MapReport
     static string Num(double x){return x.ToString("0.0000",Fr);}
     bool Ratio(int i){return Reference>=0&&i!=Reference;}
     public string Label(int i){return Names[i]+" "+Num(Lines[i])+" nm"+(Ratio(i)?" / Fe":"");}
-    string ReferenceText(){return Reference<0?"":"Fe "+Num(Lines[Reference])+" nm";}
+    public string ReferenceText(){return Reference<0?"":"Fe "+Num(Lines[Reference])+" nm";}
     public MapReport Freeze(int[] ids,bool graphics){
         var copy=(MapReport)MemberwiseClone();
         copy.Maps=new Bitmap[Maps.Length];
@@ -169,7 +169,7 @@ sealed class MapReport
         bmp.SetResolution(300,300);
         using(var g=Graphics.FromImage(bmp)){
             g.Clear(Color.FromArgb(246,249,251));g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-            TextAt(g,"LIBS     /     LECTEUR SPECTRO 1.8.4     /     "+DateTime.Now.ToString("dd.MM.yyyy"),105,74,1850,78,40,true,true);
+            TextAt(g,"LIBS     /     LECTEUR SPECTRO 1.9.2     /     "+DateTime.Now.ToString("dd.MM.yyyy"),105,74,1850,78,40,true,true);
             using(var stream=typeof(MapReport).Assembly.GetManifestResourceStream("LecteurSpectro.LogoILM.png"))
             if(stream!=null)using(var logo=Image.FromStream(stream)){
                 int w=Math.Min(315,145*logo.Width/logo.Height);

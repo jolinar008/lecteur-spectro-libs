@@ -1,12 +1,16 @@
 # Reprendre le Lecteur Spectro LIBS iLM avec Codex
 
-## Point de départ au 19 décembre 2026
+## Version de départ v1.9.2
 
-La [release v1.8.3](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.8.3) est le témoin pour les futurs essais. Comparer les changements de main au [tag v1.8.3](https://github.com/jolinar008/lecteur-spectro-libs/tree/v1.8.3) avant de travailler. Conserver cette version pour les comparaisons.
+La [release v1.9.2](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.9.2) est le témoin pour les futurs essais. Comparer les changements de main au [tag v1.9.2](https://github.com/jolinar008/lecteur-spectro-libs/tree/v1.9.2) avant de travailler. Conserver cette version pour les comparaisons.
 
-- [ZIP Windows x64 complet](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.8.3/LecteurSpectro-ILM-Windows-v1.8.3.zip) · [Guide illustré de 18 pages](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.8.3/Guide_Avantes_Illustre_v1.8.3.pdf) · [Mode d’emploi](MODE-EMPLOI.txt)
+- [ZIP Windows x64 complet](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.9.2/LecteurSpectro-ILM-Windows-v1.9.2.zip) · [Guide illustré de 18 pages](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.8.3/Guide_Avantes_Illustre_v1.8.3.pdf) · [Mode d’emploi](MODE-EMPLOI.txt)
 - Extraire le ZIP entièrement sous Windows avec .NET Framework 4.8. Conserver NIST ASD 5.12, Aalto LASOLIBS et le dossier IA à côté de LecteurSpectro-Identification-ILM-Materiaux.exe. Le modèle fonctionne hors ligne sur CPU.
 - Pour modifier le code, compiler avec [Compiler-LecteurSpectro.ps1](Compiler-LecteurSpectro.ps1) dans une copie de travail distincte du témoin. Garder les acquisitions, calibrations et étalons personnels hors du dépôt.
+
+## v1.9.2
+
+Le mode Comparer H11 produit six planches, avec les deux références Fe et la vue sans division. Les paramètres du masque sont détaillés dans le mode d’emploi. Les tests de non-régression et le banc de comparaison sont dans Tests.
 
 ## v1.8.4 — cache disque et distribution complète
 

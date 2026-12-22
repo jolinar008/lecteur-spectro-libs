@@ -1,4 +1,63 @@
-﻿LECTEUR SPECTRO LIBS - iLM - v1.8.4
+﻿LECTEUR SPECTRO LIBS - iLM - v1.9.2
+
+COMPARER H11 • LES 3 CARTES
+
+Ouvrir les quatre voies H11, grille 1 000 × 3 900, zigzag activé.
+Dans Cartographie élémentaire rapide, sous Couleurs et traitement,
+cliquer sur Comparer H11 puis choisir la raie en haut de la fenêtre.
+Ce bouton lance un calcul indépendant de la sélection manuelle.
+De gauche à droite : sans division, division par Fe 385,991 nm,
+division par Fe 248,327 nm. Fond ±7, moyenne 10 × 10 avant division.
+Gris hors masque commun (Fe 385 ≥ 385 et Fe 248 ≥ 100 coups).
+Du bleu au jaune, 0,6 à 1,4 fois la médiane de chaque carte.
+Ces paramètres exploratoires sont propres à H11. Les couleurs ne
+donnent pas de concentration. Pour une autre acquisition, utiliser
+les réglages manuels.
+
+
+NORMALISATION v1.9.1
+
+Dans Cartographie rapide, ouvrez le menu Sans normalisation sous les
+options de traitement. Choisissez Fe I 385,991 nm ou Fe I 248,327 nm.
+Seules les références couvertes par les voies ouvertes sont proposées.
+Le choix coche la raie de référence. Gardez-la cochée avec au moins une
+autre raie. Relancez le calcul après chaque changement. Si les deux
+raies Fe sont cochées, seule la référence reste en coups.
+Le minimum manuel reste affiché lors du changement de référence.
+Vérifiez sa pertinence pour chaque raie et consultez la part valide.
+Une proposition Otsu refusée ou indisponible conserve le seuil manuel.
+
+FONCTIONS v1.9.0
+
+Dans Cartographie rapide, cochez jusqu’à 24 raies. Les raies d’une voie
+sont extraites en un passage. Le mode multicœur charge jusqu’à quatre
+canaux du cache simultanément. Conservez le cache pour changer le seuil
+ou la palette sans relire les acquisitions.
+
+Pour les rapports, choisissez la référence dans le menu. Le minimum manuel reste à 1 000 coups par
+défaut. L’option Proposer un seuil Fe au calcul (Otsu) affiche la
+couverture Fe estimée avant et après. Oui applique la proposition au
+calcul courant. Non conserve le réglage manuel. Le rapport donne le
+seuil effectif. La légende de chaque rapport indique sa part valide.
+
+Le calcul utilise les points ou les moyennes des blocs complets 10 × 10
+avant division, avec le fond choisi. Les moyennes Fe sont regroupées par
+classes de 1 coup. Otsu maximise la variance entre les deux classes.
+Le seuil est au milieu de l’intervalle entre classes. La proposition
+exige au moins 100 valeurs valides, 1 % des valeurs de chaque côté,
+70 % de variance expliquée et une moyenne basse inférieure à la moitié
+de la moyenne haute. Ces garde-fous sont empiriques. Une séparation
+peut aussi correspondre à deux matériaux. Vérifier la carte Fe et le
+bruit sur un blanc avant de retenir un seuil. Un rapport n’est pas
+une concentration. Le seuil d’aperçu peut différer du calcul complet.
+
+Le mode NIST ajusté réutilise les six références les plus intenses
+par élément, ion et segment sur une même grille. Une concordance est
+disputée si le poids spectral (accord en longueur d’onde et intensité
+relative) ne dépasse pas 1,25 fois celui du meilleur élément concurrent.
+Son poids est multiplié par 0,8 avant de sélectionner les trois meilleures
+raies pour la moyenne géométrique. L’indice est expérimental. Confirmer
+les pistes sur étalons. Les modes historiques restent disponibles.
 
 CACHE PERMANENT SUR DISQUE • v1.8.4
 
@@ -76,7 +135,7 @@ sur un échantillon pour les grandes images. Si les seuils coïncident,
 la plage de secours commence à zéro. Le gris argenté marque les masques.
 
 Pour retrouver le style de la planche de contrôle, choisir « Par élément
-• moyenne 10 × 10 », cocher « Diviser par Fe » et calculer les cartes.
+• moyenne 10 × 10 », choisir « Diviser par Fe I 385,991 nm » et calculer les cartes.
 La moyenne est calculée sur les blocs complets avant division par la
 moyenne du fer. Le seuil du fer s’applique à cette moyenne. Les blocs
 incomplets sont masqués. L’aperçu est toujours sous-échantillonné.
@@ -102,7 +161,7 @@ Les SIF et les fichiers Double restent accessibles dans le parcours habituel.
    2 000 × 8 000, un point sur 32 par axe donne 63 × 250 points. Le lecteur
    parcourt les lignes retenues en entier. Un détail fin peut disparaître.
 3. « Calculer les cartes » lit chaque fichier nécessaire une fois pour les
-   canaux absents du cache. Le programme traite au plus 12 raies ensemble.
+   canaux absents du cache. Le programme traite au plus 24 raies ensemble.
    L’annulation intervient entre blocs de lecture et pendant le traitement.
 4. Choisissez la raie au-dessus de la carte. La molette zoome et le double
    clic réinitialise la vue. Les couleurs claires indiquent un signal élevé. Le gris
@@ -119,10 +178,10 @@ OPTIONS ET LIMITES
 - Le fond local reprend la règle de la 1.7.0. Pour un canal p, on soustrait
   la moyenne de p−7 et p+7, puis on ramène les valeurs négatives à zéro.
   Désactivez cette option pour afficher les intensités brutes.
-- Avec « Diviser par Fe », gardez Fe 385,991 nm coché avec au moins une
+- Avec « Diviser par Fe », gardez la référence cochée avec au moins une
   autre raie. Le minimum de référence est réglable, initialement 1 000 coups.
   Chaque pixel des autres cartes est divisé par le signal Fe du même point.
-  La carte Fe reste en coups. Ce calcul suppose que les grilles coïncident.
+  La carte de référence reste en coups. Ce calcul suppose que les grilles coïncident.
   Un rapport de signaux ne donne pas une concentration.
 - Le cache RAM conserve le centre et le contraste des raies sélectionnées.
   Il est limité à la fenêtre et à la sélection du dernier calcul. Passer de
@@ -212,7 +271,7 @@ spectre du point sélectionné et les actions d’identification.
 
 DÉMARRAGE DE LA VERSION PRÊTE À L'EMPLOI
 
-1. Conserver ensemble les fichiers de la version 1.8.4 dans un
+1. Conserver ensemble les fichiers de la version 1.9.2 dans un
    dossier accessible en écriture. Ne pas lancer l'EXE depuis l'archive.
 2. Ouvrir LecteurSpectro-Identification-ILM-Materiaux.exe.
    Le logo iLM est intégré. Windows avec .NET Framework 4.8 est nécessaire.
@@ -240,7 +299,7 @@ détermine les pics retenus et leur association aux raies de référence.
   le bruit local. Il retient les pics dont la proéminence dépasse le
   seuil adaptatif décrit plus bas. La fenêtre NIST reste de ±0,06 nm.
 
-• NIST 1.4.3 · ajustement. Le logiciel reprend les pics adaptatifs et
+• NIST 1.9.0 · ajustement. Le logiciel reprend les pics adaptatifs et
   ajuste un profil gaussien ou Voigt pour estimer leur centre entre
   deux canaux. Il écarte les mauvais ajustements et les fenêtres qui
   touchent un canal saturé U16. Le classement combine plusieurs raies
@@ -255,7 +314,7 @@ sélectionner le mode dans la fenêtre principale et relancer l’analyse.
 
 IDENTIFICATION ET COMPARAISON
 
-Choisir la base NIST et le mode « NIST 1.4.3 · ajustement », puis lancer
+Choisir la base NIST et le mode « NIST 1.9.0 · ajustement », puis lancer
 « Identifier les éléments ». Pour comparer les classements, choisir
 « NIST 1.2.1 · adaptatif » ou « NIST 1.0.0 · fixe » et relancer.
 Les autres bases gardent leur classement expérimental. Le mode choisi
@@ -267,7 +326,7 @@ sans modifier la segmentation ni le classement principal. La moyenne
 corrigée peut être affichée à la place du signal brut. Les cartes de
 raies utilisent le canal mesuré et le contraste à +/- 7 canaux.
 
-ALGORITHME 1.4.3 ET LIMITES
+BASE HISTORIQUE 1.4.3 ET LIMITES
 
 Le détecteur 1.2.1 fournit les pics initiaux. Sur neuf canaux corrigés
 par pic, le logiciel ajuste une gaussienne et un Voigt par moindres
@@ -386,7 +445,7 @@ ANALYSE ALIAS HORS LIGNE
 
 Dans une zone analysée avec NIST ASD, ouvrez « ALIAS hors ligne » et cliquez sur
 « Comparer ALIAS et NIST ». Le tableau compare le coefficient de détection ALIAS
-(k det, de 0 à 1) au rang et à l’indice du mode NIST 1.4.3 ajusté. ALIAS affiche
+(k det, de 0 à 1) au rang et à l’indice du mode NIST 1.9.0 ajusté. ALIAS affiche
 aussi le nombre de raies appariées sur le nombre attendu et jusqu’à cinq paires
 de longueurs d’onde théoriques et mesurées.
 

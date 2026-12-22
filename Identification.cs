@@ -19,7 +19,7 @@ sealed class MaterialZone
     public string DatabaseName;
     public bool UsesNist;
     public Evidence Evidence;
-    public static readonly string[] Modes = { "NIST 1.4.3 · ajustement", "NIST 1.2.1 · adaptatif", "NIST 1.0.0 · fixe" };
+    public static readonly string[] Modes = { "NIST 1.9.0 · ajustement", "NIST 1.2.1 · adaptatif", "NIST 1.0.0 · fixe" };
     public int Mode;
     public int MinimumPeakPercent;
     public bool Adaptive { get { return Mode != 2; } }
@@ -90,6 +90,7 @@ sealed partial class Evidence
         public Line Line;
         public CalibratedInput Input;
         public int Pixel, Alternatives;
+        public bool Contested;
         public double Contrast;
         public bool Detected;
         public FittedPeak Fit;
@@ -969,7 +970,7 @@ sealed class MaterialInspector : Form
         {
             var fitted = Evidence.KeepPeaks(fittedFindings, MinimumPeakPercent);
             verificationSummary = string.Format(
-                "{0} · Pics retenus · 1.0.0 : {1} · 1.2.1 : {2} · 1.4.3 : {3} · Indice 1.4.3 : {4:F1}/100\r\n{5}",
+                "{0} · Pics retenus · 1.0.0 : {1} · 1.2.1 : {2} · 1.9.0 : {3} · Indice 1.9.0 : {4:F1}/100\r\n{5}",
                 verifiedElement, Evidence.KeepPeaks(fixedFindings, MinimumPeakPercent).Length,
                 Evidence.KeepPeaks(adaptiveFindings, MinimumPeakPercent).Length,
                 fitted.Length, Evidence.Confidence(fitted), zone.SaturationReport);

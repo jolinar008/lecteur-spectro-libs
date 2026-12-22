@@ -1,11 +1,11 @@
-# Vérifications du cache v1.8.4
+# Vérifications du cache v1.9.2
 
 ## Non-régression sur données synthétiques
 
-Conserver un EXE v1.8.3 comme témoin, puis lancer depuis PowerShell :
+Conserver un EXE v1.8.4 comme témoin, puis lancer depuis PowerShell :
 
 ```powershell
-.\Tests\Verifier-Cache.ps1 -Temoin "<chemin vers l'EXE v1.8.3>"
+.\Tests\Verifier-Cache.ps1 -Temoin "<chemin vers l'EXE v1.8.4>"
 ```
 
 Le script compile son outil, crée des acquisitions synthétiques et conserve les résultats dans un nouveau sous-dossier `Tests/Resultats-cache-*`, exclu du dépôt. Les 56 contrôles comparent au témoin les tableaux de valeurs, les masques, les bornes de couleur et les pixels, en incluant les changements de grille, calibration, miroir, zigzag, données et options, les caches endommagés, l'annulation et les erreurs d'écriture. Les acquisitions de l'utilisateur ne sont pas modifiées.
@@ -19,3 +19,12 @@ La sélection de vérification comprend Ni 339,2986/341,4764 nm, Mn 403,0755/403
 Par défaut : fond local, moyenne 10 × 10, palettes par élément et division par la cinquième cible Fe au seuil de 1 000 coups. L'outil sauvegarde les tableaux avant mise en couleur, les bitmaps, les rapports PDF/PNG/CSV et un relevé JSON. Comparer les résultats et les octets DAT lus, en plus des durées. Le cache système n'est pas purgé.
 
 Les résultats produits sur des mesures personnelles restent hors du dépôt public.
+
+Options de comparaison 1.9.0 pour H11
+- `--reject` refuse la proposition de seuil.
+- `--otsu` accepte la proposition uniquement pour la simulation.
+- `--nist` mesure les 12 profils de 100 spectres consécutifs (début X 450, Y 150 + 320 × i, i de 0 à 11). Chargement du catalogue chronométré séparément. Utiliser uniquement sur la grille H11 1000 × 3900 sans miroir, calibration dans l’air. Le test ne mesure pas la segmentation.
+
+Pour la v1.9.1, ajouter `--both` aux trois essais. Utiliser `--absolute` sans division, `--otsu` pour Fe 385,991 et `--fe248 --floor 100` pour l’essai exploratoire Fe 248,327. Chaque export exige un dossier neuf. Sans option de seuil, le minimum manuel est de 1 000 coups.
+
+Pour reproduire les six planches de comparaison sur une acquisition H11 compatible, utiliser `--both --triptychs` avec Benchmark184.cs et la v1.9.2.

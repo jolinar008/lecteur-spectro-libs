@@ -1,8 +1,12 @@
 # Lecteur Spectro LIBS · iLM
 
-**Version 1.8.4 · Cache permanent des canaux de cartographie**
+**Version 1.9.2 · Comparer H11 · Référence Fe I 248,327 ou 385,991 nm · Seuil Fe assisté, lecture parallèle du cache et concurrence NIST**
 
-La cartographie rapide conserve désormais sur disque les intensités centrales et les contrastes locaux des raies calculées. Après fermeture complète du lecteur, les mêmes canaux peuvent être rechargés sans relire le contenu des DAT. La première lecture reste nécessaire ; changer le seuil Fe, la palette, le fond ou la moyenne réutilise les canaux puis recalcule les cartes. Voir [le fonctionnement du cache](CACHE-DISQUE.md). La [v1.8.3](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.8.3) reste le témoin de comparaison.
+[Télécharger le ZIP Windows x64 complet](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.9.2/LecteurSpectro-ILM-Windows-v1.9.2.zip) · [Mode d’emploi](MODE-EMPLOI.txt)
+
+Extraire le dossier entier et lancer **LecteurSpectro-Identification-ILM-Materiaux.exe**. Dans Cartographie rapide, **Comparer H11** affiche les trois traitements côte à côte sur une acquisition compatible. Les acquisitions ne sont pas incluses.
+
+La cartographie rapide conserve sur disque les intensités centrales et les contrastes locaux des raies calculées. Après fermeture complète du lecteur, les mêmes canaux peuvent être rechargés sans relire le contenu des DAT. La première lecture reste nécessaire ; changer le seuil Fe, la palette, le fond ou la moyenne réutilise les canaux puis recalcule les cartes. Voir [le fonctionnement du cache](CACHE-DISQUE.md). La [v1.8.3](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.8.3) reste le témoin de comparaison.
 
 Ouvrez le dossier des voies et vérifiez la grille ainsi que le zigzag. Deux parcours sont possibles.
 
@@ -27,7 +31,7 @@ La [fiche de reprise](REPRISE-AU-BUREAU.md) rassemble les nouveautés, les essai
 
 ## Télécharger
 
-**Version prête à l'emploi : [release v1.8.4](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.8.4)** — [ZIP Windows complet avec NIST, Aalto et le modèle IA (~503 Mo)](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.8.4/LecteurSpectro-ILM-Windows-v1.8.4.zip). Extraire le ZIP entièrement, puis lancer l'EXE. Le fichier `MODE-EMPLOI.txt` accompagne le programme ; `CACHE-DISQUE.md` explique la réutilisation des canaux après fermeture du lecteur.
+**Téléchargement : [release v1.9.2](https://github.com/jolinar008/lecteur-spectro-libs/releases/tag/v1.9.2)** — [ZIP Windows complet avec NIST, Aalto et le modèle IA (~503 Mo)](https://github.com/jolinar008/lecteur-spectro-libs/releases/download/v1.9.2/LecteurSpectro-ILM-Windows-v1.9.2.zip). Extraire le ZIP entièrement, puis lancer l'EXE. Le fichier `MODE-EMPLOI.txt` accompagne le programme ; `CACHE-DISQUE.md` explique la réutilisation des canaux après fermeture du lecteur.
 
 | Contenu | Téléchargement |
 | --- | --- |
