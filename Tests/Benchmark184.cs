@@ -128,8 +128,9 @@ static class Benchmark184
                 return args.Contains("--otsu");
             }));
         if(args.Contains("--triptychs")){
-            var method=T("QuickDialog").GetMethod("Triptychs",BindingFlags.Static|BindingFlags.NonPublic);
-            var images=(Bitmap[])method.Invoke(null,new object[]{engine,selected,names,width,height,true});
+            if(nm.Length<8)throw new ArgumentException("Utiliser --both");
+            var method=T("QuickDialog").GetMethod("CompareChannels",BindingFlags.Static|BindingFlags.NonPublic);
+            var images=(Bitmap[])method.Invoke(null,new object[]{engine,selected,names,width,height,true,new[]{4,7},new[]{385,100},10,null});
             int index=0;
             foreach(int i in new[]{0,1,2,3,5,6})using(var image=images[index++])
                 image.Save(Path.Combine(output,names[i]+"-"+nm[i].ToString("F4",System.Globalization.CultureInfo.InvariantCulture)+".png"),ImageFormat.Png);

@@ -22,6 +22,9 @@ sealed class QuickEngine
     public float[][] Numeric;
     public double[] Low;
     public bool Average;
+    public int BlockSize=10;
+    internal bool NumericOnly;
+    internal double[][] BlockSums;
     public long BytesRead;
     public int Hits;
     public int DiskHits;
@@ -33,9 +36,9 @@ sealed class QuickEngine
     public double Floor=1;
     public Func<int,int,int,int,int,bool> ConfirmFloor;
     public bool AppliedFloor;
-    // Otsu sur les moyennes Fe complètes, classes d’un coup.
+    // Otsu sur les moyennes complètes de la référence, classes d’un coup.
     void SuggestFloor(Slice iron,int cols,int rows){
-        int block=Elements!=null && Average && Step==1?10:1;
+        int block=Elements!=null && Average && Step==1?BlockSize:1;
         int[] hist=new int[65536];
         int valid=0,all=((cols-1)/block+1)*((rows-1)/block+1);
         for(int y=0;y+block<=rows;y+=block){
@@ -99,8 +102,9 @@ sealed class QuickEngine
     static int U(byte[] buf,int p){return buf[p]|(buf[p+1]<<8);}
     public Bitmap[] Build(Evidence.Finding[] selected,double[] scales,int width,int height,bool zigzag,SpectrumFormat format)
     {
-        if(format!=SpectrumFormat.U16 || selected.Length<1 || selected.Length>24 || width<1 || height<1 || Step<1 || Reference>=selected.Length || Floor<=0)
+        if(format!=SpectrumFormat.U16 || selected.Length<1 || selected.Length>24 || width<1 || height<1 || Step<1 || BlockSize<1 || BlockSize>100 || Reference>=selected.Length || Floor<=0)
             throw new ArgumentException("Vérifiez les dimensions, le format U16 et les raies (1 à 24).");
+        BlockSums=NumericOnly && Average && BlockSize>1?new double[selected.Length][]:null;
         Numeric=new float[selected.Length][];Low=new double[selected.Length];BytesRead=0; Hits=0;
         DiskHits=0;CacheBytesRead=CacheBytesWritten=0;CacheMessage=null;
         var disk=new QuickDiskCache(CacheDirectory);
@@ -201,10 +205,11 @@ sealed class QuickEngine
             Parallel.For(0,parts.Length,new ParallelOptions{MaxDegreeOfParallelism=Multi?3:1,CancellationToken=Token},i=>{
                 bool ratio=Reference>=0 && Reference!=i;
                 if(Elements!=null){
-                    int block=Average && Step==1?10:1;
+                    int block=Average && Step==1?BlockSize:1;
                     int w=(cols-1)/block+1,h=(rows-1)/block+1;
                     var signal=parts[i];var iron=ratio?parts[Reference]:null;
                     var z=new float[w*h];
+                    var totals=BlockSums==null?null:(BlockSums[i]=new double[w*h]);
                     for(int y=0;y<h;y++){
                         Token.ThrowIfCancellationRequested();
                         for(int x=0;x<w;x++){
@@ -217,11 +222,12 @@ sealed class QuickEngine
                                 if(ratio)den+=Background?iron.Net[j]:iron.Center[j];
                                 n++;
                             }
+                            if(totals!=null)totals[y*w+x]=n==block*block?sum:double.NaN;
                             z[y*w+x]=n!=block*block||(ratio&&den<n*Floor)?float.NaN:(float)(sum/(ratio?den:n));
                         }
                     }
                     Numeric[i]=z;
-                    result[i]=ElementColors.Draw(z,w,h,Elements[i],Low,scales,i);
+                    if(!NumericOnly)result[i]=ElementColors.Draw(z,w,h,Elements[i],Low,scales,i);
                     return;
                 }
                 var values=Background&&!ratio?parts[i].Net:new float[count];
@@ -305,10 +311,23 @@ sealed partial class QuickDialog : Form
     readonly ToolTip cacheTip=new ToolTip();
     readonly CheckBox multi=Option("Calcul multicœur",true);
     readonly ComboBox referenceBox=new ComboBox{Width=308,DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName="Normalisation"};
-    readonly List<double> references=new List<double>{0};
-    double ReferenceNm {get{return references[referenceBox.SelectedIndex];}}
-    string ReferenceLabel {get{return "Fe I "+ReferenceNm.ToString("F3",CultureInfo.GetCultureInfo("fr-FR"))+" nm";}}
-    readonly NumericUpDown floor=new NumericUpDown{Minimum=1,Maximum=65535,Value=1000,Width=86};
+    Target ReferenceTarget {get{return referenceBox.SelectedItem as Target;}}
+    string ReferenceLabel {get{return ReferenceTarget==null?"":ReferenceTarget.ToString();}}
+    bool updatingReferences;
+    void SyncReferences(){
+        var available=lines.CheckedItems.Cast<Target>().ToArray();
+        if(referenceBox.Items.Count==available.Length+1 && referenceBox.Items.Cast<object>().Skip(1).SequenceEqual(available.Cast<object>()))return;
+        var previous=ReferenceTarget;
+        updatingReferences=true;
+        try{
+            referenceBox.Items.Clear();
+            referenceBox.Items.Add("Sans normalisation");
+            referenceBox.Items.AddRange(available);
+            referenceBox.SelectedIndex=Array.IndexOf(available,previous)+1;
+        }finally{updatingReferences=false;}
+        if(previous!=ReferenceTarget)floor.Value=1;
+    }
+    readonly NumericUpDown floor=new NumericUpDown{Minimum=1,Maximum=65535,Value=1,Width=86};
     readonly Panel tabs=new Panel{Dock=DockStyle.Fill,Visible=false,BackColor=Color.White};
     readonly ComboBox choice=new ComboBox{Dock=DockStyle.Top,DropDownStyle=ComboBoxStyle.DropDownList};
     readonly Label caption=new Label{Dock=DockStyle.Top,Height=54,Padding=new Padding(8,5,8,0)};
@@ -433,8 +452,7 @@ sealed partial class QuickDialog : Form
         Controls.Add(right);Controls.Add(left);Controls.Add(footer);
         Caption("1   Raies à cartographier");
         panel.Controls.Add(lines);
-        Add("Ni",339.2986);Add("Ni",341.4764);Add("Mn",403.0755);Add("Mn",403.307);Add("Fe",385.991);
-        symbol.Text="Cu";nm.Text="324,754";
+        symbol.Text="";nm.Text="";
         symbol.Enabled=nm.Enabled=add.Enabled=false;
         panel.Controls.Add(Row(new Label{Width=82,Height=20,Text="Élément"},new Label{Width=195,Height=20,Text="Longueur d’onde (nm)"}));
         panel.Controls.Add(Row(symbol,nm,add));
@@ -462,30 +480,29 @@ sealed partial class QuickDialog : Form
         Caption("2   Couleurs et traitement");
         palette.Items.AddRange(new object[]{"Par élément • pleine résolution","Par élément • moyenne 10 × 10","Orange classique • pleine résolution"});
         palette.SelectedIndex=0;
-        var compare=Btn("Comparer H11 • les 3 cartes");
-        panel.Controls.Add(compare);
-        compare.Click+=async delegate{await CompareH11();};
         panel.Controls.Add(palette);
-        panel.Controls.AddRange(new Control[]{bg,keep,disk,multi,referenceBox,Row(new Label{Text="Minimum Fe (coups)",AutoSize=true,Padding=new Padding(0,5,0,0)},floor)});
+        panel.Controls.AddRange(new Control[]{bg,keep,disk,multi});
+        Caption("3   Référence pour la division");
+        panel.Controls.Add(referenceBox);
+        panel.Controls.Add(Row(new Label{Text="Minimum (coups)",AutoSize=true,Padding=new Padding(0,5,0,0)},floor));
         cacheTip.SetToolTip(disk,"Réutilise les canaux après fermeture du lecteur. Dossier : "+engine.CacheDirectory);
-        var suggest=Option("Proposer un seuil Fe au calcul (Otsu)",false);
+        var suggest=Option("Proposer un seuil au calcul (Otsu)",false);
         panel.Controls.Add(suggest);
         floor.Enabled=suggest.Enabled=false;
-        referenceBox.Items.Add("Sans normalisation");
-        foreach(double nmFe in new[]{385.991,248.327}){
-            if(FindTarget("Fe",nmFe)==null)continue;
-            references.Add(nmFe);
-            referenceBox.Items.Add("Diviser par Fe I "+nmFe.ToString("F3",CultureInfo.GetCultureInfo("fr-FR"))+" nm");
-        }
-        referenceBox.SelectedIndex=0;
+        SyncReferences();
         referenceBox.SelectedIndexChanged+=delegate{
-            floor.Enabled=suggest.Enabled=ReferenceNm>0;
-            if(ReferenceNm>0)Add("Fe",ReferenceNm);
-            Overview();
-            if(ReferenceNm>0)hint.Text="Vérifiez le minimum Fe pour cette raie. Un seuil trop haut peut masquer la carte.";
+            floor.Enabled=suggest.Enabled=ReferenceTarget!=null;
+            if(updatingReferences)return;
+            floor.Value=1;
+            if(ReferenceTarget==null)hint.Text="Sans division. Les intensités sont affichées en coups.";
+            else hint.Text="Division par "+ReferenceLabel+". Ajustez le minimum selon le bruit de cette raie.";
             if(images.Count>0)state.Text="Relancez le calcul pour appliquer la nouvelle référence.";
         };
-        suggest.CheckedChanged+=delegate{autoFe=suggest.Checked;};
+        var compare=Btn("Comparer les normalisations…");
+        cacheTip.SetToolTip(compare,"Comparaison avec une ou deux références et des seuils manuels sur les raies cochées.");
+        panel.Controls.Add(compare);
+        compare.Click+=async delegate{await CompareMaps();};
+        suggest.CheckedChanged+=delegate{autoThreshold=suggest.Checked;};
 
         Button preview=Btn("Aperçu"),go=Btn("Calculer les cartes");
         ReaderTheme.Style(go,true);var actions=Row(preview,go);
@@ -500,7 +517,7 @@ sealed partial class QuickDialog : Form
             try{long bytes=engine.ClearDisk();state.Text=string.Format("Cache disque effacé ({0:N1} Mo) et RAM libérée.",bytes/1e6);}
             catch(Exception ex){state.Text="Cache non effacé : "+ex.Message;}
         };
-        hint.Text="Cochez les raies puis lancez un aperçu. Seules les raies couvertes sont proposées. Vérifiez les interférences sur plusieurs cartes avant d’attribuer un élément.";
+        hint.Text="Choisissez un élément, puis une raie et cliquez sur Ajouter. Ajoutez aussi vos références pour comparer les rapports.";
         Overview();
         cancel.Click+=delegate{if(active!=null)active.Cancel();};
         save.Click+=delegate{Export();};
@@ -538,11 +555,13 @@ sealed partial class QuickDialog : Form
     }
     void Overview(){
         if(IsDisposed || Disposing)return;
+        SyncReferences();
         overview.Items.Clear();
         foreach(Target t in lines.CheckedItems){
             var f=t.Finding;
             overview.Items.Add(new ListViewItem(new[]{t.ToString(),f.Input.Wavelengths[f.Pixel].ToString("F4"),f.Input.Name,(new FileInfo(f.Input.Path).Length/1e9).ToString("F1")+" Go"}));
         }
+        if(lines.CheckedItems.Count==0){state.Text="Ajoutez une raie pour commencer.";return;}
         if(images.Count==0){
             var unique=lines.CheckedItems.Cast<Target>().Select(t=>t.Finding.Input.Path).Distinct().ToArray();
             state.Text=string.Format("{0} voie(s) à lire une seule fois  ·  {1:F1} Go hors cache",unique.Length,unique.Sum(s=>new FileInfo(s).Length)/1e9);
@@ -553,130 +572,214 @@ sealed partial class QuickDialog : Form
         foreach(var bmp in images)bmp.Dispose();
         images.Clear();
     }
-    internal static Bitmap[] Triptychs(QuickEngine worker,Evidence.Finding[] targets,string[] names,int w,int h,bool zig){
-        worker.Average=true;worker.Background=true;worker.Keep=true;worker.Elements=names;
-        var data=new float[3][][];
-        for(int mode=0;mode<3;mode++){
-            worker.Reference=new[]{-1,4,7}[mode];
-            worker.Floor=mode==2?100:385;
-            var maps=worker.Build(targets,new double[targets.Length],w,h,zig,SpectrumFormat.U16);
-            data[mode]=worker.Numeric;
-            foreach(var map in maps)map.Dispose();
+    internal static Bitmap[] CompareChannels(QuickEngine worker,Evidence.Finding[] targets,string[] names,
+        int w,int h,bool zig,int[] refs,int[] minima,int block,out string[] summaries){
+        if(refs.Length<1 || refs.Length>2 || refs.Length>=targets.Length || refs.Distinct().Count()!=refs.Length ||
+           refs.Any(i=>i<0 || i>=targets.Length) || minima.Length!=refs.Length || minima.Any(v=>v<1) ||
+           block<1 || block>Math.Min(w,h))throw new ArgumentException("Vérifiez les références, les seuils et la taille de bloc.");
+        worker.Average=block>1;worker.BlockSize=block;worker.Elements=names;worker.Step=1;
+        worker.Reference=-1;worker.ConfirmFloor=null;
+        worker.NumericOnly=true;
+        try{worker.Build(targets,new double[targets.Length],w,h,zig,SpectrumFormat.U16);}
+        finally{worker.NumericOnly=false;}
+        var data=worker.Numeric;
+        var sums=worker.BlockSums;
+        worker.BlockSums=null;
+        int cols=(w-1)/block+1,rows=(h-1)/block+1,n=cols*rows;
+        var mask=new bool[n];
+        for(int j=0;j<n;j++){
+            mask[j]=true;
+            for(int k=0;k<refs.Length;k++)
+                if(!(sums==null ? data[refs[k]][j]>=minima[k] : sums[refs[k]][j]>=minima[k]*block*block))mask[j]=false;
         }
+        if(!mask.Any(v=>v))throw new InvalidOperationException("Masque commun vide. Vérifiez les seuils, la taille de bloc et les raies.");
         var result=new List<Bitmap>();
+        var info=new List<string>();
         try{
-            foreach(int i in new[]{0,1,2,3,5,6}){
+            foreach(int i in Enumerable.Range(0,names.Length).Except(refs)){
                 worker.Token.ThrowIfCancellationRequested();
-                int cols=(w+9)/10,rows=(h+9)/10;
-                var sheet=new Bitmap(3*cols+16,rows);
+                int gap=Math.Max(1,Math.Min(8,cols/8));
+                var sheet=new Bitmap(checked((refs.Length+1)*cols+gap*refs.Length),rows);
                 result.Add(sheet);
                 using(var g=Graphics.FromImage(sheet))g.Clear(Color.White);
-                for(int mode=0;mode<3;mode++){
-                    var values=data[mode][i];
-                    var valid=new List<float>();
-                    for(int j=0;j<values.Length;j++){
-                        if(!(data[0][4][j]>=385 && data[0][7][j]>=100))values[j]=float.NaN;
-                        if(!float.IsNaN(values[j]))valid.Add(values[j]);
+                var sort=new double[n];
+                int count=0;
+                for(int j=0;j<n;j++)if(mask[j] && !float.IsNaN(data[i][j]))count++;
+                string detail=string.Format("{0:N0}/{1:N0} blocs valides",count,n);
+                for(int mode=0;mode<=refs.Length;mode++){
+                    worker.Token.ThrowIfCancellationRequested();
+                    var values=data[i];
+                    if(mode>0){
+                        int refId=refs[mode-1];
+                        values=new float[n];
+                        for(int j=0;j<n;j++)
+                            values[j]=!mask[j]?float.NaN:sums==null?data[i][j]/data[refId][j]:(float)(sums[i][j]/sums[refId][j]);
                     }
-                    valid.Sort();
-                    int n=valid.Count;
-                    double median=n==0?0:((double)valid[n/2]+valid[(n-1)/2])/2;
-                    if(median<=0)throw new InvalidOperationException("Médiane nulle ou masque vide pour "+names[i]+". Vérifiez les données H11.");
-                    for(int j=0;j<values.Length;j++)
-                        sheet.SetPixel(mode*(cols+8)+j%cols,j/cols,H11Color(values[j]/median));
+                    int pos=0;
+                    for(int j=0;j<n;j++)if(mask[j] && !float.IsNaN(data[i][j]))
+                        sort[pos++]=values[j];
+                    Array.Sort(sort,0,count);
+                    double median=count==0?0:(sort[count/2]+sort[(count-1)/2])/2;
+                    detail+="   ·   "+(median>0?median.ToString("G5"):"médiane indisponible");
+                    var rect=new Rectangle(mode*(cols+gap),0,cols,rows);
+                    var bits=sheet.LockBits(rect,System.Drawing.Imaging.ImageLockMode.WriteOnly,System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+                    try{
+                        int[] row=new int[cols];
+                        for(int y=0;y<rows;y++){
+                            worker.Token.ThrowIfCancellationRequested();
+                            for(int x=0;x<cols;x++){
+                                int j=y*cols+x;
+                                double relative=mask[j] && median>0?values[j]/median:double.NaN;
+                                row[x]=RelativeColor(relative).ToArgb();
+                            }
+                            System.Runtime.InteropServices.Marshal.Copy(row,0,IntPtr.Add(bits.Scan0,y*bits.Stride),cols);
+                        }
+                    }finally{sheet.UnlockBits(bits);}
                 }
+                info.Add(detail);
             }
+            summaries=info.ToArray();
             return result.ToArray();
         }catch{foreach(var bmp in result)bmp.Dispose();throw;}
     }
-    static readonly int[,] stopsH11={{45,43,113},{36,100,159},{38,161,151},{154,211,90},{255,231,55}};
-    static Color H11Color(double x){
+    static readonly int[,] relativeStops={{45,43,113},{36,100,159},{38,161,151},{154,211,90},{255,231,55}};
+    static Color RelativeColor(double x){
         if(double.IsNaN(x))return Color.FromArgb(220,224,230);
         double t=Math.Max(0,Math.Min(4,(x-.6)*5));
         int k=Math.Min(3,(int)t),rgb=0;
         for(int c=0;c<3;c++)
-            rgb=(rgb<<8)+(int)(stopsH11[k,c]+(t-k)*(stopsH11[k+1,c]-stopsH11[k,c]));
+            rgb=(rgb<<8)+(int)(relativeStops[k,c]+(t-k)*(relativeStops[k+1,c]-relativeStops[k,c]));
         return Color.FromArgb(unchecked((int)0xff000000)|rgb);
     }
-    async Task CompareH11(){
+    async Task CompareMaps(){
         if(active!=null)return;
-        var names=new[]{"Ni","Ni","Mn","Mn","Fe","Fe","H","Fe"};
-        var nmList=new[]{339.2986,341.4764,403.0755,403.3070,385.991,487.132,656.28,248.327};
-        var selected=nmList.Select((v,i)=>FindTarget(names[i],v)).ToArray();
-        if(nx!=1000 || ny!=3900 || !reverse || selected.Any(t=>t==null)){
-            MessageBox.Show(this,"Ouvrez les quatre voies H11, avec 1 000 points par ligne, 3 900 lignes et le zigzag activé.","Comparer H11");return;
+        var selected=lines.CheckedItems.Cast<Target>().ToArray();
+        if(selected.Length<2 || selected.Length>24){
+            MessageBox.Show(this,"Cochez 2 à 24 raies, dont au moins une cible et une référence.","Comparaison");return;
         }
+        int[] refs,minima;
+        int block;
+        using(var setup=new Form{Text="Comparer les normalisations",Font=Font,StartPosition=FormStartPosition.CenterParent,
+            ClientSize=new Size(525,302),AutoScaleMode=AutoScaleMode.Font,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false}){
+            var box=new FlowLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(15),FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoScroll=true};
+            setup.Controls.Add(box);
+            box.Controls.Add(new Label{AutoSize=true,Text="Les autres raies cochées seront les cibles à cartographier."});
+            box.Controls.Add(new Label{AutoSize=true,Text="Références                                      Minimum (coups)"});
+            var selectors=new ComboBox[2];var thresholds=new NumericUpDown[2];
+            for(int i=0;i<2;i++){
+                var pick=selectors[i]=new ComboBox{Width=253,DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName="Référence "+(i+1)};
+                var limit=thresholds[i]=new NumericUpDown{Minimum=1,Maximum=65535,Width=100,Value=1};
+                pick.Items.Add(i==0?"Choisir la référence":"Sans seconde référence");
+                pick.Items.AddRange(selected);
+                pick.SelectedIndexChanged+=delegate{
+                    limit.Enabled=pick.SelectedIndex>0;
+                    limit.Value=pick.SelectedItem==ReferenceTarget?floor.Value:1;
+                };
+                pick.SelectedIndex=i==0?Array.IndexOf(selected,ReferenceTarget)+1:0;
+                pick.Enabled=i==0 || selected.Length>2;
+                box.Controls.Add(Row(pick,limit));
+            }
+            var bin=new NumericUpDown{Minimum=1,Maximum=Math.Min(100,Math.Min(nx,ny)),Width=70};
+            bin.Value=palette.SelectedIndex==1?Math.Min(10,bin.Maximum):1;
+            box.Controls.Add(Row(new Label{Text="Côté du bloc (1 = pleine résolution)",AutoSize=true},bin));
+            box.Controls.Add(new Label{AutoSize=true,MaximumSize=new Size(460,0),Text="Seuils manuels sur les moyennes. Ajustez-les au bruit de chaque référence. Les blocs incomplets sont masqués."});
+            var ok=Btn("Comparer");var back=Btn("Annuler");
+            back.DialogResult=DialogResult.Cancel;
+            ok.Click+=delegate{
+                if(selectors[0].SelectedIndex<1 || selectors[0].SelectedIndex==selectors[1].SelectedIndex){
+                    MessageBox.Show(setup,"Choisissez une première référence et, si nécessaire, une seconde différente.");return;
+                }
+                setup.DialogResult=DialogResult.OK;
+            };
+            box.Controls.Add(Row(ok,back));setup.AcceptButton=ok;setup.CancelButton=back;
+            if(setup.ShowDialog(this)!=DialogResult.OK)return;
+            refs=selectors.Where(c=>c.SelectedIndex>0).Select(c=>c.SelectedIndex-1).ToArray();
+            minima=thresholds.Take(refs.Length).Select(c=>(int)c.Value).ToArray();
+            block=(int)bin.Value;
+        }
+        var indices=Enumerable.Range(0,selected.Length).Except(refs).ToArray();
+        var names=selected.Select(t=>t.Name).ToArray();
         var findings=selected.Select(t=>t.Finding).ToArray();
         var source=active=new CancellationTokenSource();
-        var worker=new QuickEngine{Token=source.Token,DiskEnabled=disk.Checked,Multi=multi.Checked};
+        var worker=engine;
+        worker.Token=source.Token;worker.DiskEnabled=disk.Checked;worker.Multi=multi.Checked;
+        worker.Background=bg.Checked;worker.Keep=keep.Checked;
         var progress=new Progress<int>(v=>{if(active==source)bar.Value=v;});
         worker.Progress=v=>((IProgress<int>)progress).Report(v);
-        left.Enabled=false;cancel.Enabled=true;state.Text="Comparaison H11 • 8 raies, moyenne 10 × 10…";
+        left.Enabled=false;cancel.Enabled=true;bar.Value=0;state.Text="Comparaison des raies cochées…";
+        string description="Sans division   |   "+string.Join("   |   ",refs.Select((i,k)=>"/ "+selected[i]+" (≥ "+minima[k]+")"))+
+            Environment.NewLine+"Blocs "+block+" × "+block+"   ·   "+(worker.Background?"Fond local ±7":"Signal brut")+"   ·   Seuils en coups";
+        string[] summaries=null;
         Bitmap[] sheets=null;
         try{
-            sheets=await Task.Run(()=>Triptychs(worker,findings,names,nx,ny,reverse));
+            sheets=await Task.Run(()=>CompareChannels(worker,findings,names,nx,ny,reverse,refs,minima,block,out summaries));
+            worker.Numeric=null;
             source.Token.ThrowIfCancellationRequested();
-            state.Text="Comparaison H11 terminée";cancel.Enabled=false;
-            using(var form=new Form{Text="H11 • Comparaison des références Fe",StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(740,790),MinimumSize=new Size(590,480),Font=Font}){
+            state.Text="Comparaison terminée";cancel.Enabled=false;
+            using(var form=new Form{Text="Comparaison des normalisations",StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(740,790),MinimumSize=new Size(590,480),Font=Font}){
                 var select=new ComboBox{Dock=DockStyle.Top,DropDownStyle=ComboBoxStyle.DropDownList};
-                foreach(int i in new[]{0,1,2,3,5,6})select.Items.Add(selected[i].ToString());
+                foreach(int i in indices)select.Items.Add(selected[i].ToString());
                 var picture=new PictureBox{Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,BackColor=Color.White};
-                var legend=new Label{Dock=DockStyle.Top,Height=54,TextAlign=ContentAlignment.MiddleCenter,Text="De gauche à droite   •   Sans division     |     Fe 385,991     |     Fe 248,327"+Environment.NewLine+"Moyenne 10 × 10   •   Masque commun Fe 385 ≥ 385 et Fe 248 ≥ 100 coups"};
+                var legend=new Label{Dock=DockStyle.Top,Height=88,TextAlign=ContentAlignment.MiddleCenter};
                 var scale=new Panel{Dock=DockStyle.Bottom,Height=54};
                 scale.Paint+=delegate(object o,PaintEventArgs e){
                     int x=(scale.Width-400)/2;
-                    for(int j=0;j<400;j++)using(var pen=new Pen(H11Color(.6+.8*j/399)))e.Graphics.DrawLine(pen,x+j,4,x+j,16);
-                    e.Graphics.DrawString("0,6                 1 × médiane de chaque carte                 1,4",Font,Brushes.Black,x,20);
+                    for(int j=0;j<400;j++)using(var pen=new Pen(RelativeColor(.6+.8*j/399)))e.Graphics.DrawLine(pen,x+j,4,x+j,16);
+                    e.Graphics.DrawString("0,6             1 × médiane de chaque carte             1,4",Font,Brushes.Black,x,20);
                 };
-                var export=Btn("Exporter les six comparaisons en PNG…");export.Dock=DockStyle.Bottom;
+                var export=Btn("Exporter les comparaisons en PNG…");export.Dock=DockStyle.Bottom;
                 export.Click+=delegate{
                     using(var picker=new FolderBrowserDialog()){
                         if(picker.ShowDialog(form)!=DialogResult.OK)return;
                         try{
-                            string path=Path.Combine(picker.SelectedPath,"H11-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
+                            string path=Path.Combine(picker.SelectedPath,"Comparaison-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
                             Directory.CreateDirectory(path);
-                            for(int i=0;i<sheets.Length;i++)sheets[i].Save(Path.Combine(path,select.Items[i]+"_sans_Fe385_Fe248.png"),System.Drawing.Imaging.ImageFormat.Png);
-                            File.WriteAllText(Path.Combine(path,"Legende.txt"),legend.Text+Environment.NewLine+"Bleu à jaune : 0,6 à 1,4 fois la médiane de chaque carte. Gris : hors masque. Fond local ±7.");
+                            for(int i=0;i<sheets.Length;i++)sheets[i].Save(Path.Combine(path,select.Items[i]+"_comparaison.png"),System.Drawing.Imaging.ImageFormat.Png);
+                            File.WriteAllText(Path.Combine(path,"Legende.txt"),description+Environment.NewLine+nx+" × "+ny+" · zigzag "+(reverse?"oui":"non")+Environment.NewLine+
+                                "Bleu à jaune : 0,6 à 1,4 fois la médiane de chaque carte. Gris : hors masque ou médiane nulle."+Environment.NewLine+
+                                string.Join(Environment.NewLine,selected.Select(t=>t+" · "+t.Finding.Input.Name+" · canal "+t.Finding.Input.Wavelengths[t.Finding.Pixel].ToString("F4")+" nm"))+
+                                Environment.NewLine+"Couverture et médianes de gauche à droite"+Environment.NewLine+
+                                string.Join(Environment.NewLine,indices.Select((idx,k)=>selected[idx]+" · "+summaries[k])));
                             MessageBox.Show(form,path,"Comparaisons enregistrées");
-                        }catch(Exception ex){MessageBox.Show(form,ex.Message,"Export H11");}
+                        }catch(Exception ex){MessageBox.Show(form,ex.Message,"Export PNG");}
                     }
                 };
-                select.SelectedIndexChanged+=delegate{picture.Image=sheets[select.SelectedIndex];};
+                select.SelectedIndexChanged+=delegate{picture.Image=sheets[select.SelectedIndex];legend.Text=description+Environment.NewLine+"Médianes · "+summaries[select.SelectedIndex];};
                 form.Controls.AddRange(new Control[]{picture,legend,select,scale,export});
                 select.SelectedIndex=0;
                 form.ShowDialog(this);
             }
         }catch(OperationCanceledException){state.Text="Comparaison annulée.";}
-        catch(Exception ex){state.Text="Comparaison interrompue.";MessageBox.Show(this,ex.GetBaseException().Message,"H11");}
+        catch(Exception ex){state.Text="Comparaison interrompue.";MessageBox.Show(this,ex.GetBaseException().Message,"Comparer les normalisations");}
         finally{
             if(sheets!=null)foreach(var sheet in sheets)sheet.Dispose();
-            active=null;source.Dispose();left.Enabled=true;cancel.Enabled=false;worker.Clear();
+            active=null;source.Dispose();left.Enabled=true;cancel.Enabled=false;worker.BlockSize=10;worker.Numeric=null;worker.BlockSums=null;worker.Progress=null;
         }
     }
-    bool autoFe;
+    bool autoThreshold;
     bool ValidateFloor(int proposed,int current,int future,int all,int validCount){
         return (bool)Invoke(new Func<bool>(delegate{
             if(active==null || active.IsCancellationRequested)return false;
             if(proposed==0){
-                MessageBox.Show(this,"Pas de séparation Fe nette ou moins de 100 mesures valides. Seuil manuel conservé.","Seuil · "+ReferenceLabel);
+                MessageBox.Show(this,"Pas de séparation nette ou moins de 100 mesures valides. Seuil manuel conservé.","Seuil · "+ReferenceLabel);
                 return false;
             }
-            string text=string.Format("Couverture Fe actuelle à {0} coups · {1:P1}\nProposition à {2} coups · {3:P1}\n\nMéthode d’Otsu sur {4:N0} valeurs Fe valides. Ce seuil exploratoire ne mesure pas le bruit. Une référence faible peut amplifier les rapports.\n\nAppliquer ce seuil à ce calcul ?",floor.Value,current/(double)all,proposed,future/(double)all,validCount);
-            return MessageBox.Show(this,text,"Validation du seuil Fe",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
+            string text=string.Format("Couverture actuelle à {0} coups · {1:P1}\nProposition à {2} coups · {3:P1}\n\nMéthode d’Otsu sur {4:N0} valeurs valides. Ce seuil exploratoire ne mesure pas le bruit. Une référence faible peut amplifier les rapports.\n\nAppliquer ce seuil à ce calcul ?",floor.Value,current/(double)all,proposed,future/(double)all,validCount);
+            return MessageBox.Show(this,text,"Validation du seuil",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
         }));
     }
     async Task Run(bool sample){
         if(active!=null)return;
         var list=lines.CheckedItems.Cast<Target>().ToArray();
         if(list.Length<1 || list.Length>24){state.Text="Cochez entre 1 et 24 raies.";return;}
-        bool normalize=ReferenceNm>0;
-        int iron=normalize?Array.FindIndex(list,x=>x.Name=="Fe"&&Math.Abs(x.Nm-ReferenceNm)<.002):-1;
+        bool normalize=ReferenceTarget!=null;
+        int iron=normalize?Array.IndexOf(list,ReferenceTarget):-1;
         if(normalize && (iron<0||list.Length<2)){state.Text="Cochez "+ReferenceLabel+" et au moins une autre raie.";return;}
         engine.Elements=palette.SelectedIndex==2?null:list.Select(t=>t.Name).ToArray();
         engine.Average=palette.SelectedIndex==1&&!sample;
         if(engine.Average&&Math.Min(nx,ny)<10){state.Text="Grille trop petite pour une moyenne 10 × 10.";return;}
         engine.Reference=normalize?iron:-1;engine.Floor=(int)floor.Value;
-        engine.ConfirmFloor=autoFe && normalize ? new Func<int,int,int,int,int,bool>(ValidateFloor):null;
+        engine.ConfirmFloor=autoThreshold && normalize ? new Func<int,int,int,int,int,bool>(ValidateFloor):null;
         engine.Background=bg.Checked;engine.Keep=keep.Checked;engine.Multi=multi.Checked;engine.DiskEnabled=disk.Checked;
         engine.Step=sample?Math.Max(1,Math.Min(32,Math.Min(nx,ny)/16)):1;
         active=new CancellationTokenSource();engine.Token=active.Token;
@@ -694,7 +797,7 @@ sealed partial class QuickDialog : Form
             watch.Stop();images.AddRange(maps);
             string mode=sample?"Aperçu • un point sur "+engine.Step+" par axe":engine.Average?"Blocs de 10 × 10":"Pleine résolution";
             mode+=engine.Elements==null?" • Orange P99":" • Couleurs P2–P98";
-            if(engine.AppliedFloor)mode+=" • Fe Otsu validé";
+            if(engine.AppliedFloor)mode+=" • seuil Otsu validé";
             string summary=string.Format("{0:F2} s · DAT {1:N1} Mo · RAM {2} · disque {3}/{4}",watch.Elapsed.TotalSeconds,engine.BytesRead/1e6,engine.Hits,engine.DiskHits,list.Length);
             cacheTip.SetToolTip(state,string.Format("Cache disque : {0:N1} Mo lus, {1:N1} Mo écrits.\r\n{2}\r\n{3}",engine.CacheBytesRead/1e6,engine.CacheBytesWritten/1e6,engine.CacheDirectory,engine.CacheMessage??""));
             report=Text+Environment.NewLine+mode+" • "+summary+Environment.NewLine+
@@ -707,7 +810,7 @@ sealed partial class QuickDialog : Form
                     label,f.Input.Wavelengths[f.Pixel],f.Input.Name,scales[i],normalized?"(rapport)":"coups",engine.Low[i]);
                 colors.Add(engine.Elements==null?"orange":t.Name);
                 bounds.Add(engine.Low[i].ToString("G5")+"|"+scales[i].ToString("G5"));
-                if(double.IsNaN(scales[i])){note=label+" • Aucun point valide. Vérifiez le seuil du fer.";bounds[i]="—|—";}
+                if(double.IsNaN(scales[i])){note=label+" • Aucun point valide. Vérifiez le seuil de référence.";bounds[i]="—|—";}
                 if(normalized){
                     int valid=engine.Numeric[i].Count(v=>!float.IsNaN(v));
                     string coverage=string.Format("{0:P1} valides · ",valid/(double)engine.Numeric[i].Length);
@@ -723,7 +826,7 @@ sealed partial class QuickDialog : Form
                 var values=engine.Numeric[firstRatio];
                 double valid=values.Count(v=>!float.IsNaN(v))/(double)values.Length;
                 hint.Text=string.Format("{0} · minimum {1} coups · {2:P1} valides pour {3}. ",ReferenceLabel,engine.Floor,valid,list[firstRatio])+
-                    (valid<.1?"Peu de points valides. Vérifiez le seuil et la carte Fe.":"Gris = donnée absente ou masquée.");
+                    (valid<.1?"Peu de points valides. Vérifiez le seuil et la carte de référence.":"Gris = donnée absente ou masquée.");
             }
             snapshot=new MapReport{Width=nx,Height=ny,Reverse=reverse,Mode=mode,Step=engine.Average?10:engine.Step,
                 Background=engine.Background,Floor=engine.Floor,Reference=engine.Reference,
@@ -743,7 +846,7 @@ sealed partial class QuickDialog : Form
                 string folder=Path.Combine(chooser.SelectedPath,"Cartes-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
                 Directory.CreateDirectory(folder);
                 for(int i=0;i<images.Count;i++){
-                    string label=choice.Items[i].ToString().Replace(" / Fe","_sur_Fe").Replace("   ","_");
+                    string label=choice.Items[i].ToString().Replace(" / ","_sur_").Replace("   ","_");
                     images[i].Save(Path.Combine(folder,label+".png"),System.Drawing.Imaging.ImageFormat.Png);
                 }
                 File.WriteAllText(Path.Combine(folder,"Parametres.txt"),report,System.Text.Encoding.UTF8);

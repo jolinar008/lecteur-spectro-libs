@@ -1,53 +1,42 @@
-﻿LECTEUR SPECTRO LIBS - iLM - v1.9.2
+LECTEUR SPECTRO LIBS - iLM - v1.10.0
 
-COMPARER H11 • LES 3 CARTES
+CARTOGRAPHIE SANS ÉCHANTILLON PRÉDÉFINI
 
-Ouvrir les quatre voies H11, grille 1 000 × 3 900, zigzag activé.
-Dans Cartographie élémentaire rapide, sous Couleurs et traitement,
-cliquer sur Comparer H11 puis choisir la raie en haut de la fenêtre.
-Ce bouton lance un calcul indépendant de la sélection manuelle.
-De gauche à droite : sans division, division par Fe 385,991 nm,
-division par Fe 248,327 nm. Fond ±7, moyenne 10 × 10 avant division.
-Gris hors masque commun (Fe 385 ≥ 385 et Fe 248 ≥ 100 coups).
-Du bleu au jaune, 0,6 à 1,4 fois la médiane de chaque carte.
-Ces paramètres exploratoires sont propres à H11. Les couleurs ne
-donnent pas de concentration. Pour une autre acquisition, utiliser
-les réglages manuels.
-
-
-NORMALISATION v1.9.1
-
-Dans Cartographie rapide, ouvrez le menu Sans normalisation sous les
-options de traitement. Choisissez Fe I 385,991 nm ou Fe I 248,327 nm.
-Seules les références couvertes par les voies ouvertes sont proposées.
-Le choix coche la raie de référence. Gardez-la cochée avec au moins une
-autre raie. Relancez le calcul après chaque changement. Si les deux
-raies Fe sont cochées, seule la référence reste en coups.
-Le minimum manuel reste affiché lors du changement de référence.
-Vérifiez sa pertinence pour chaque raie et consultez la part valide.
-Une proposition Otsu refusée ou indisponible conserve le seuil manuel.
-
-FONCTIONS v1.9.0
-
-Dans Cartographie rapide, cochez jusqu’à 24 raies. Les raies d’une voie
-sont extraites en un passage. Le mode multicœur charge jusqu’à quatre
-canaux du cache simultanément. Conservez le cache pour changer le seuil
-ou la palette sans relire les acquisitions.
-
-Pour les rapports, choisissez la référence dans le menu. Le minimum manuel reste à 1 000 coups par
-défaut. L’option Proposer un seuil Fe au calcul (Otsu) affiche la
-couverture Fe estimée avant et après. Oui applique la proposition au
-calcul courant. Non conserve le réglage manuel. Le rapport donne le
-seuil effectif. La légende de chaque rapport indique sa part valide.
+1. Ouvrir une ou plusieurs voies DAT U16 + horodatage calibrées en nm.
+   Vérifier la largeur et le zigzag selon le balayage effectué. Les voies
+   doivent correspondre aux mêmes positions.
+2. Dans Cartographie rapide, ajouter les raies utiles avec leur symbole
+   et leur longueur d’onde. Vérifier les canaux retenus. Aucune raie
+   n’est présélectionnée. Jusqu’à 24 raies, références comprises.
+3. Pour une intensité, choisir Sans normalisation et Calculer les cartes.
+   Pour X/Y, cocher X et Y puis sélectionner Y dans le menu Référence.
+   La carte de Y reste en coups. Pour Mn/Ni, choisir Ni.
+   Le seuil manuel revient à 1 coup quand la référence change. C’est un
+   plancher numérique à adapter au bruit mesuré. Otsu propose un seuil
+   avant le calcul classique, sous réserve de validation.
+4. Comparer les normalisations ouvre un réglage indépendant. Choisir
+   une ou deux références différentes parmi les raies cochées, en
+   laissant au moins une cible. Choisir un minimum manuel par référence
+   et un côté de bloc de 1 à 100 points, dans les limites de la grille.
+   Le traitement du fond suit la case du panneau principal.
+5. Les colonnes présentent le signal sans division puis un rapport
+   par référence. Les moyennes portent sur des blocs complets avant
+   division. Les colonnes d’une cible utilisent le même masque.
+   La couleur varie de 0,6 à 1,4 fois la médiane de chaque colonne.
+   Le gris signale un bloc absent ou exclu. Une médiane nulle rend
+   la colonne entière grise. Les médianes sont indiquées en haut.
+6. Exporter les comparaisons écrit les PNG et Legende.txt, avec seuils,
+   canaux et médianes. Pour le CSV, PDF ou PNG d’un rapport individuel,
+   utiliser Calculer les cartes puis Générer un rapport.
 
 Le calcul utilise les points ou les moyennes des blocs complets 10 × 10
-avant division, avec le fond choisi. Les moyennes Fe sont regroupées par
+avant division, avec le fond choisi. Les moyennes de référence sont regroupées par
 classes de 1 coup. Otsu maximise la variance entre les deux classes.
 Le seuil est au milieu de l’intervalle entre classes. La proposition
 exige au moins 100 valeurs valides, 1 % des valeurs de chaque côté,
 70 % de variance expliquée et une moyenne basse inférieure à la moitié
 de la moyenne haute. Ces garde-fous sont empiriques. Une séparation
-peut aussi correspondre à deux matériaux. Vérifier la carte Fe et le
+peut aussi correspondre à deux matériaux. Vérifier la carte de référence et le
 bruit sur un blanc avant de retenir un seuil. Un rapport n’est pas
 une concentration. Le seuil d’aperçu peut différer du calcul complet.
 
@@ -78,15 +67,12 @@ CARTOGRAPHIE ÉLÉMENTAIRE RAPIDE • v1.8.3
 
 GÉNÉRER UN RAPPORT • v1.8.3
 
-1. Dans Cartographie rapide, calculez les cartes. Pour une comparaison
-   Ni/Mn sur plaqueG, gardez les cinq raies proposées, utilisez le zigzag
-   et 2 000 points par ligne. Choisissez la moyenne 10 × 10 et cochez
-   Diviser par Fe avec un seuil de 1 000 coups.
+1. Dans Cartographie rapide, ajoutez les raies et calculez les cartes.
 2. Cliquez sur « Générer un rapport » en bas de la fenêtre. La sélection
    reprend les cartes du dernier calcul affiché, même si les cases du
    panneau de gauche ont changé. Vérifiez la mention Aperçu avant l’export.
 3. Saisissez le nom de l’échantillon, le titre et un commentaire éventuel.
-   La carte Fe de référence est décochée par défaut. Vous pouvez l’ajouter
+   La carte de référence est décochée par défaut. Vous pouvez l’ajouter
    en coups aux cartes de rapports. Choisissez un ou plusieurs formats.
 4. Cliquez sur « Créer les fichiers… » et choisissez un dossier parent.
    Un sous-dossier horodaté est créé. L’export utilise les cartes en mémoire
@@ -134,10 +120,9 @@ Les seuils sont les percentiles 2 et 98 des valeurs valides, estimés
 sur un échantillon pour les grandes images. Si les seuils coïncident,
 la plage de secours commence à zéro. Le gris argenté marque les masques.
 
-Pour retrouver le style de la planche de contrôle, choisir « Par élément
-• moyenne 10 × 10 », choisir « Diviser par Fe I 385,991 nm » et calculer les cartes.
+Pour calculer une moyenne sur 100 positions, choisir la moyenne 10 × 10.
 La moyenne est calculée sur les blocs complets avant division par la
-moyenne du fer. Le seuil du fer s’applique à cette moyenne. Les blocs
+moyenne de la référence. Le seuil de la référence s’applique à cette moyenne. Les blocs
 incomplets sont masqués. L’aperçu est toujours sous-échantillonné.
 Le mode orange classique reste disponible pour comparer avec la 1.8.0.
 Après un changement, relancer le calcul en laissant le cache coché.
@@ -149,7 +134,7 @@ Vérifiez les points par ligne, le zigzag et les voies cochées. Le bouton
 « Cartographie rapide… » se trouve sous le choix du type de carte.
 Les SIF et les fichiers Double restent accessibles dans le parcours habituel.
 
-1. Cochez les raies utiles. Les cinq cibles initiales couvrent Ni, Mn et Fe.
+1. Cochez les raies utiles. La sélection initiale est vide.
    Pour une autre raie, saisissez son symbole et sa position en nm puis
    cliquez sur « Ajouter (nm) ». Les positions utilisent l’échelle de la
    calibration. Aucune conversion air/vide ou recherche de pic n’est faite.
@@ -178,9 +163,9 @@ OPTIONS ET LIMITES
 - Le fond local reprend la règle de la 1.7.0. Pour un canal p, on soustrait
   la moyenne de p−7 et p+7, puis on ramène les valeurs négatives à zéro.
   Désactivez cette option pour afficher les intensités brutes.
-- Avec « Diviser par Fe », gardez la référence cochée avec au moins une
-  autre raie. Le minimum de référence est réglable, initialement 1 000 coups.
-  Chaque pixel des autres cartes est divisé par le signal Fe du même point.
+- Pour une division, gardez la référence cochée avec au moins une
+  autre raie. Le minimum de référence est réglable, initialement 1 coup.
+  Chaque pixel des autres cartes est divisé par le signal de référence du même point.
   La carte de référence reste en coups. Ce calcul suppose que les grilles coïncident.
   Un rapport de signaux ne donne pas une concentration.
 - Le cache RAM conserve le centre et le contraste des raies sélectionnées.
@@ -194,16 +179,6 @@ OPTIONS ET LIMITES
   ni correction de décalage. Contrôlez plusieurs raies avec l’inspecteur NIST.
   L’orientation de la dernière ligne incomplète suppose que les spectres
   manquants sont à la fin de l’acquisition.
-
-EXEMPLE • PLAQUE G
-
-Ouvrir les quatre voies, vérifier la largeur de 2 000 points et cocher le
-balayage en zigzag. Les deux raies Ni utilisent la voie 7315538SP et les
-deux raies Mn ainsi que Fe la voie 7214028SP. Les autres voies ne sont pas
-lues par le calcul rapide avec cette sélection. Les positions Ni et Mn
-peuvent contenir des contributions de Fe. La carte ne suffit pas à valider
-l’attribution. Les fenêtres du fond diffèrent des interpolations particulières
-effectuées hors du lecteur lors de l’étude exploratoire de cette plaque.
 
 PREMIÈRE UTILISATION
 
@@ -271,7 +246,7 @@ spectre du point sélectionné et les actions d’identification.
 
 DÉMARRAGE DE LA VERSION PRÊTE À L'EMPLOI
 
-1. Conserver ensemble les fichiers de la version 1.9.2 dans un
+1. Conserver ensemble les fichiers de la version 1.10.0 dans un
    dossier accessible en écriture. Ne pas lancer l'EXE depuis l'archive.
 2. Ouvrir LecteurSpectro-Identification-ILM-Materiaux.exe.
    Le logo iLM est intégré. Windows avec .NET Framework 4.8 est nécessaire.

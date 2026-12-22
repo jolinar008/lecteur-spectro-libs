@@ -1,4 +1,4 @@
-# Vérifications du cache v1.9.2
+# Vérifications du cache v1.9.0
 
 ## Non-régression sur données synthétiques
 
@@ -27,4 +27,6 @@ Options de comparaison 1.9.0 pour H11
 
 Pour la v1.9.1, ajouter `--both` aux trois essais. Utiliser `--absolute` sans division, `--otsu` pour Fe 385,991 et `--fe248 --floor 100` pour l’essai exploratoire Fe 248,327. Chaque export exige un dossier neuf. Sans option de seuil, le minimum manuel est de 1 000 coups.
 
-Pour reproduire les six planches de comparaison sur une acquisition H11 compatible, utiliser `--both --triptychs` avec Benchmark184.cs et la v1.9.2.
+## v1.10.0
+
+Exécuter Verifier-Cache.ps1 avec la version 1.9.2 comme témoin puis Verifier-Comparaisons.ps1 dans Windows PowerShell 5.1. Le second script utilise le jeu synthétique du premier. Les essais historiques H11 du banc Benchmark184 sont facultatifs.

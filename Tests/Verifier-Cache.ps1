@@ -4,7 +4,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-$work = Join-Path $PSScriptRoot ('Resultats-cache-' + [Guid]::NewGuid().ToString('N'))
+$work = Join-Path $PSScriptRoot ('Resultats-cache-' + [Guid]::NewGuid().ToString('N').Substring(0,12))
 New-Item -ItemType Directory -Path $work | Out-Null
 $test = Join-Path $work 'VerifierCache184.exe'
 & $compiler /nologo /target:exe /platform:x64 /r:System.Drawing.dll /r:System.Web.Extensions.dll "/out:$test" (Join-Path $PSScriptRoot 'VerifierCache184.cs')
